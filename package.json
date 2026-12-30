@@ -1,19 +1,52 @@
 {
   "name": "webkit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A zero-dependency toolkit for web development",
   "license": "Apache-2.0",
+  "author": "R E D 1",
+  "homepage": "https://github.com/red1gr/web-development#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/red1gr/web-development.git"
+  },
+  "bugs": {
+    "url": "https://github.com/red1gr/web-development/issues"
+  },
+  "keywords": [
+    "web-development",
+    "toolkit",
+    "cli",
+    "dev-server",
+    "live-reload",
+    "scaffold",
+    "zero-dependency",
+    "utilities"
+  ],
   "type": "module",
   "bin": {
     "webkit": "bin/webkit.js"
   },
   "exports": {
-    ".": "./src/lib/index.js",
+    ".": {
+      "types": "./src/lib/index.d.ts",
+      "default": "./src/lib/index.js"
+    },
     "./css": "./template/styles.css"
   },
+  "files": [
+    "bin",
+    "src",
+    "template",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
   "scripts": {
-    "test": "node --test"
+    "start": "node bin/webkit.js serve .",
+    "check": "node --check bin/webkit.js && node --check src/lib/http.js && node --check src/lib/index.js && node --check src/lib/storage.js && node --check src/lib/timing.js && node --check src/tools/color.js && node --check src/tools/scaffold.js && node --check src/tools/server.js && node --check src/tools/text.js",
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage"
   },
   "engines": {
     "node": ">=20"
