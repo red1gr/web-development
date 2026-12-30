@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 
 export function slugify(text) {
   return text
@@ -9,14 +9,26 @@ export function slugify(text) {
     .replace(/^-+|-+$/g, "");
 }
 
+function decodeSegment(segment, label) {
+  try {
+    const value = JSON.parse(Buffer.from(segment, "base64url").toString("utf8"));
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      throw new Error("not an object");
+    }
+    return value;
+  } catch {
+    throw new Error(`Invalid JWT ${label}`);
+  }
+}
+
 /** Read a JWT without verifying it. Never trust the result for authentication. */
 export function decodeJwt(token) {
   const parts = token.split(".");
   if (parts.length !== 3) throw new Error("A JWT has three parts");
-  const [header, payload] = parts
-    .slice(0, 2)
-    .map((part) => JSON.parse(Buffer.from(part, "base64url").toString("utf8")));
-  return { header, payload };
+  return {
+    header: decodeSegment(parts[0], "header"),
+    payload: decodeSegment(parts[1], "payload"),
+  };
 }
 
 export function secret(bytes = 32) {
@@ -25,3 +37,5 @@ export function secret(bytes = 32) {
   }
   return randomBytes(bytes).toString("base64url");
 }
+
+export const uuid = () => randomUUID();

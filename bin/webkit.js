@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { contrast } from "../src/tools/color.js";
 import { scaffold } from "../src/tools/scaffold.js";
 import { startServer } from "../src/tools/server.js";
-import { decodeJwt, secret, slugify } from "../src/tools/text.js";
+import { decodeJwt, secret, slugify, uuid } from "../src/tools/text.js";
 
 const { version } = JSON.parse(
   readFileSync(new URL("../package.json", import.meta.url), "utf8"),
@@ -20,6 +20,7 @@ Commands:
   slug <words...>            make a URL-safe slug
   jwt <token>                decode a JWT (no signature verification)
   secret [bytes]             generate a random secret (default: 32 bytes)
+  uuid                       generate a random UUID v4
 
 Options:
   -h, --help                 show this help message
@@ -69,6 +70,9 @@ const commands = {
   secret() {
     const bytes = args[0] === undefined ? 32 : parseInteger(args[0], "Size", 16, 1024);
     console.log(secret(bytes));
+  },
+  uuid() {
+    console.log(uuid());
   },
 };
 
