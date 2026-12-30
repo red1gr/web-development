@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 export function slugify(text) {
   return text
@@ -39,3 +39,14 @@ export function secret(bytes = 32) {
 }
 
 export const uuid = () => randomUUID();
+
+const HASH_ALGOS = new Set(["sha256", "sha384", "sha512"]);
+
+/** Hash UTF-8 text using SHA-256 (default), SHA-384, or SHA-512. */
+export function hash(text, algorithm = "sha256") {
+  const algo = algorithm.toLowerCase();
+  if (!HASH_ALGOS.has(algo)) {
+    throw new Error(`Unsupported algorithm: ${algorithm} (use sha256, sha384, or sha512)`);
+  }
+  return createHash(algo).update(text, "utf8").digest("hex");
+}

@@ -39,7 +39,7 @@ async function resolveFile(root, url) {
 }
 
 /** Serve `directory` on localhost and reload open pages when a file changes. */
-export async function startServer(directory, { port = 3000 } = {}) {
+export async function startServer(directory, { port = 3000, spa = false } = {}) {
   const root = await realpath(directory);
   const clients = new Set();
 
@@ -56,7 +56,7 @@ export async function startServer(directory, { port = 3000 } = {}) {
       return request.on("close", () => clients.delete(response));
     }
     try {
-      const file = await resolveFile(root, request.url);
+      let file = await resolveFile(root, request.url);
       if (!file) throw new Error("outside root");
       let body = await readFile(file);
       if (extname(file) === ".html") body = injectReload(body.toString());
@@ -67,6 +67,29 @@ export async function startServer(directory, { port = 3000 } = {}) {
       });
       response.end(request.method === "HEAD" ? undefined : body);
     } catch {
+      const pathname = (() => {
+        try {
+          return new URL(request.url, "http://localhost").pathname;
+        } catch {
+          return "";
+        }
+      })();
+      if (spa && pathname && !extname(pathname) && !pathname.split("/").some((p) => p.startsWith("."))) {
+        try {
+          const fallback = await realpath(join(root, "index.html"));
+          if (fallback.startsWith(root + sep)) {
+            const body = injectReload((await readFile(fallback)).toString());
+            response.writeHead(200, {
+              "content-type": "text/html; charset=utf-8",
+              "cache-control": "no-store",
+              "x-content-type-options": "nosniff",
+            });
+            return response.end(request.method === "HEAD" ? undefined : body);
+          }
+        } catch {
+          // Fall through to 404 when no root index.html exists.
+        }
+      }
       response.writeHead(404).end("Not found");
     }
   });

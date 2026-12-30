@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { contrast } from "../src/tools/color.js";
 import { scaffold } from "../src/tools/scaffold.js";
 import { startServer } from "../src/tools/server.js";
-import { decodeJwt, secret, slugify, uuid } from "../src/tools/text.js";
+import { decodeJwt, hash, secret, slugify, uuid } from "../src/tools/text.js";
 
 const { version } = JSON.parse(
   readFileSync(new URL("../package.json", import.meta.url), "utf8"),
@@ -21,12 +21,19 @@ Commands:
   jwt <token>                decode a JWT (no signature verification)
   secret [bytes]             generate a random secret (default: 32 bytes)
   uuid                       generate a random UUID v4
+  hash <text> [algo]         hash text (sha256, sha384, or sha512)
 
 Options:
+  --json                     output structured JSON (where supported)
+  --spa                      serve index.html fallback for extensionless routes
   -h, --help                 show this help message
   -v, --version              show version number`;
 
-const [command, ...args] = process.argv.slice(2);
+const rawArgs = process.argv.slice(2);
+const flags = new Set(rawArgs.filter((arg) => arg === "--json" || arg === "--spa"));
+const [command, ...args] = rawArgs.filter((arg) => arg !== "--json" && arg !== "--spa");
+const asJson = flags.has("--json");
+const spa = flags.has("--spa");
 
 function need(count) {
   if (args.length < count) throw new Error(`Missing arguments\n\n${HELP}`);
@@ -44,24 +51,29 @@ const commands = {
   async new() {
     need(1);
     await scaffold(args[0]);
-    console.log(`Created ${args[0]}. Run: webkit serve ${args[0]}`);
+    console.log(asJson ? JSON.stringify({ created: args[0] }) : `Created ${args[0]}. Run: webkit serve ${args[0]}`);
   },
   async serve() {
     const port = args[1] === undefined ? 3000 : parseInteger(args[1], "Port", 0, 65535);
-    const { url } = await startServer(args[0] ?? ".", { port });
-    console.log(`Serving on ${url} (Ctrl+C to stop)`);
+    const { url } = await startServer(args[0] ?? ".", { port, spa });
+    console.log(asJson ? JSON.stringify({ url, spa }) : `Serving on ${url}${spa ? " (SPA)" : ""} (Ctrl+C to stop)`);
   },
   contrast() {
     need(2);
-    const { ratio, aa, aaa, aaLarge, aaaLarge } = contrast(args[0], args[1]);
+    const result = contrast(args[0], args[1]);
+    if (asJson) {
+      console.log(JSON.stringify({ ...result, ratio: Number(result.ratio.toFixed(2)) }, null, 2));
+      return;
+    }
     const status = (pass) => (pass ? "pass" : "fail");
-    console.log(`${ratio.toFixed(2)}:1`);
-    console.log(`  Normal text: AA ${status(aa)}  AAA ${status(aaa)}`);
-    console.log(`  Large text:  AA ${status(aaLarge)}  AAA ${status(aaaLarge)}`);
+    console.log(`${result.ratio.toFixed(2)}:1`);
+    console.log(`  Normal text: AA ${status(result.aa)}  AAA ${status(result.aaa)}`);
+    console.log(`  Large text:  AA ${status(result.aaLarge)}  AAA ${status(result.aaaLarge)}`);
   },
   slug() {
     need(1);
-    console.log(slugify(args.join(" ")));
+    const value = slugify(args.join(" "));
+    console.log(asJson ? JSON.stringify({ slug: value }) : value);
   },
   jwt() {
     need(1);
@@ -69,10 +81,18 @@ const commands = {
   },
   secret() {
     const bytes = args[0] === undefined ? 32 : parseInteger(args[0], "Size", 16, 1024);
-    console.log(secret(bytes));
+    const value = secret(bytes);
+    console.log(asJson ? JSON.stringify({ secret: value, bytes }) : value);
   },
   uuid() {
-    console.log(uuid());
+    const value = uuid();
+    console.log(asJson ? JSON.stringify({ uuid: value }) : value);
+  },
+  hash() {
+    need(1);
+    const algorithm = (args[1] ?? "sha256").toLowerCase();
+    const digest = hash(args[0], algorithm);
+    console.log(asJson ? JSON.stringify({ algorithm, digest }) : digest);
   },
 };
 
