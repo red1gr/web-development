@@ -68,4 +68,18 @@ test("cli tools and validation", async () => {
   const badPort = await cli("serve", ".", "99999");
   assert.equal(badPort.code, 1);
   assert.match(badPort.stderr, /Port must be a whole number/);
+
+  const hashJson = await cli("hash", "webkit", "sha256", "--json");
+  assert.equal(hashJson.code, 0);
+  const parsedHash = JSON.parse(hashJson.stdout);
+  assert.equal(parsedHash.algorithm, "sha256");
+  assert.equal(parsedHash.digest.length, 64);
+
+  const contrastJson = await cli("contrast", "#000", "#fff", "--json");
+  assert.equal(contrastJson.code, 0);
+  assert.equal(JSON.parse(contrastJson.stdout).ratio, 21);
+
+  const slugJson = await cli("slug", "Hello", "World", "--json");
+  assert.equal(slugJson.code, 0);
+  assert.deepEqual(JSON.parse(slugJson.stdout), { slug: "hello-world" });
 });

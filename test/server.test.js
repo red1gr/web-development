@@ -51,3 +51,31 @@ test("scaffold and serve a site safely", async (t) => {
   assert.equal((await send("GET", "/%E0%A4%A")).status, 404);
   assert.equal((await send("GET", "/", { host: "evil.example" })).status, 403);
 });
+
+test("dev server supports SPA fallback for extensionless routes", async (t) => {
+  const base = await mkdtemp(join(tmpdir(), "webkit-spa-"));
+  await scaffold(base);
+  const server = await startServer(base, { port: 0, spa: true });
+  t.after(async () => {
+    await server.close();
+    await rm(base, { recursive: true, force: true });
+  });
+
+  const get = (path) =>
+    new Promise((resolve, reject) => {
+      const { port } = new URL(server.url);
+      request({ host: "127.0.0.1", port, path }, (response) => {
+        let body = "";
+        response.on("data", (chunk) => (body += chunk));
+        response.on("end", () => resolve({ status: response.statusCode, body }));
+      })
+        .on("error", reject)
+        .end();
+    });
+
+  const route = await get("/dashboard/settings");
+  assert.equal(route.status, 200);
+  assert.match(route.body, /EventSource/);
+  assert.equal((await get("/missing.js")).status, 404);
+  assert.equal((await get("/.env")).status, 404);
+});

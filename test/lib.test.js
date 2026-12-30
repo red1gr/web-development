@@ -2,7 +2,16 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { test } from "node:test";
 
-import { createStore, debounce, fetchJson, HttpError, sleep, throttle } from "../src/lib/index.js";
+import {
+  createEventBus,
+  createStore,
+  debounce,
+  fetchJson,
+  HttpError,
+  retry,
+  sleep,
+  throttle,
+} from "../src/lib/index.js";
 
 test("debounce runs once with the last arguments and supports cancel", async () => {
   const calls = [];
@@ -72,4 +81,63 @@ test("fetchJson retries GET server errors, skips POST retries, and respects Abor
   controller.abort(new Error("cancelled"));
   await assert.rejects(fetchJson(`${base}/`, { signal: controller.signal }));
   assert.equal(hits, 4);
+});
+
+test("createEventBus supports on, once, off, unsubscribe, and clear", () => {
+  const bus = createEventBus();
+  const seen = [];
+  const off = bus.on("ping", (v) => seen.push(`on:${v}`));
+  bus.once("ping", (v) => seen.push(`once:${v}`));
+
+  bus.emit("ping", 1);
+  bus.emit("ping", 2);
+  assert.deepEqual(seen, ["on:1", "once:1", "on:2"]);
+
+  off();
+  bus.emit("ping", 3);
+  assert.deepEqual(seen, ["on:1", "once:1", "on:2"]);
+
+  bus.on("a", () => seen.push("a"));
+  bus.clear("a");
+  bus.emit("a");
+  assert.equal(seen.length, 3);
+
+  bus.on("b", () => seen.push("b"));
+  bus.clear();
+  bus.emit("b");
+  assert.equal(seen.length, 3);
+});
+
+test("retry backs off, honors shouldRetry, and respects AbortSignal", async () => {
+  let attempts = 0;
+  const result = await retry(
+    async (attempt) => {
+      attempts++;
+      if (attempt < 2) throw new Error("transient");
+      return "done";
+    },
+    { retries: 3, backoff: 1 },
+  );
+  assert.equal(result, "done");
+  assert.equal(attempts, 3);
+
+  let nonRetryAttempts = 0;
+  await assert.rejects(
+    retry(
+      async () => {
+        nonRetryAttempts++;
+        throw new Error("fatal");
+      },
+      { retries: 3, backoff: 1, shouldRetry: () => false },
+    ),
+    /fatal/,
+  );
+  assert.equal(nonRetryAttempts, 1);
+
+  const controller = new AbortController();
+  controller.abort(new Error("stop"));
+  await assert.rejects(
+    retry(async () => "nope", { signal: controller.signal }),
+    /stop/,
+  );
 });

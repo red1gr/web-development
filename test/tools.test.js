@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { contrast } from "../src/tools/color.js";
-import { decodeJwt, secret, slugify, uuid } from "../src/tools/text.js";
+import { decodeJwt, hash, secret, slugify, uuid } from "../src/tools/text.js";
 
 test("contrast follows WCAG", () => {
   const max = contrast("#000", "#fff");
@@ -29,4 +29,10 @@ test("text tools", () => {
   assert.equal(secret(32).length, 43);
   assert.throws(() => secret(4));
   assert.match(uuid(), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  assert.equal(
+    hash("webkit", "sha256"),
+    "79941e86ee521fe0633492b135d0f6ec99971d95023a6c82220f5be220a81e0c",
+  );
+  assert.equal(hash("webkit", "sha512").length, 128);
+  assert.throws(() => hash("webkit", "md5"), /Unsupported algorithm/);
 });
