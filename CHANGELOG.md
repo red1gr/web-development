@@ -4,9 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-30
+
+### Changed
+
+- Redesigned the playground: one tool at a time with linkable URLs, a large contrast preview, and a color swap button.
 
 ### Added
+
+- JWT issued, valid-from and expiry times in the playground.
+- Tests that keep the playground logic in step with the CLI.
 
 - Favicon, social meta tags and security headers for the playground.
 - Node.js 24 in the CI matrix.

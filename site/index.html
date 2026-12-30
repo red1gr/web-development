@@ -18,109 +18,114 @@
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <header class="container header">
-      <div>
-        <h1>webkit</h1>
-        <p class="subtitle">Zero-dependency web development toolkit — runs entirely in your browser.</p>
-      </div>
-      <a class="repo-link" href="https://github.com/red1gr/web-development" target="_blank" rel="noreferrer">
-        GitHub ↗
-      </a>
-    </header>
+    <div class="shell">
+      <header class="rail">
+        <div>
+          <p class="brand">webkit</p>
+          <p class="tagline">Everyday web tools that run in your browser. Nothing you type is uploaded.</p>
+        </div>
+        <nav class="tools" aria-label="Tools">
+          <a href="#contrast">Contrast <small>Check two colors</small></a>
+          <a href="#slug">Slug <small>Title to URL</small></a>
+          <a href="#hash">Hash <small>SHA-2 digest</small></a>
+          <a href="#random">Secrets <small>Keys and UUIDs</small></a>
+          <a href="#jwt">JWT <small>Read a token</small></a>
+        </nav>
+        <a class="repo" href="https://github.com/red1gr/web-development">Source and CLI on GitHub</a>
+      </header>
 
-    <main class="container grid">
-      <section class="card" aria-labelledby="contrast-title">
-        <h2 id="contrast-title">WCAG Contrast</h2>
-        <div class="row">
-          <label class="field">
-            <span>Text</span>
-            <div class="color-input">
-              <input id="fg-picker" type="color" value="#16181d" aria-label="Text color picker" />
-              <input id="fg-hex" type="text" value="#16181d" spellcheck="false" />
+      <main>
+        <noscript><p>These tools need JavaScript.</p></noscript>
+
+        <section class="panel" id="contrast" aria-labelledby="contrast-title">
+          <h1 id="contrast-title">Color contrast</h1>
+          <div class="controls">
+            <div class="field">
+              <label for="fg-hex">Text</label>
+              <div class="color">
+                <input id="fg-picker" type="color" value="#16181d" aria-label="Text color picker" />
+                <input id="fg-hex" type="text" value="#16181d" spellcheck="false" autocomplete="off" />
+              </div>
             </div>
-          </label>
-          <label class="field">
-            <span>Background</span>
-            <div class="color-input">
-              <input id="bg-picker" type="color" value="#ffffff" aria-label="Background color picker" />
-              <input id="bg-hex" type="text" value="#ffffff" spellcheck="false" />
+            <button id="swap" class="button" type="button">Swap colors</button>
+            <div class="field">
+              <label for="bg-hex">Background</label>
+              <div class="color">
+                <input id="bg-picker" type="color" value="#ffffff" aria-label="Background color picker" />
+                <input id="bg-hex" type="text" value="#ffffff" spellcheck="false" autocomplete="off" />
+              </div>
             </div>
-          </label>
-        </div>
-        <div id="contrast-preview" class="preview">Sample heading &amp; body text</div>
-        <div class="contrast-meta">
-          <strong id="contrast-ratio">17.81:1</strong>
-          <div id="contrast-badges" class="badges"></div>
-        </div>
-      </section>
+          </div>
+          <div id="specimen" class="specimen">
+            <p class="large">The quick brown fox jumps over the lazy dog.</p>
+            <p>Body text at 16 pixels. Read this line as a visitor would: on a phone, outdoors, in a hurry.</p>
+          </div>
+          <div class="verdict">
+            <p id="contrast-ratio" class="ratio" aria-live="polite"></p>
+            <ul id="contrast-grades" class="grades"></ul>
+          </div>
+        </section>
 
-      <section class="card" aria-labelledby="slug-title">
-        <h2 id="slug-title">URL Slug</h2>
-        <label class="field">
-          <span>Input text</span>
-          <input id="slug-input" type="text" value="Été à Salé: Web & Dev!" />
-        </label>
-        <div class="output-row">
-          <code id="slug-output">ete-a-sale-web-dev</code>
-          <button class="btn" type="button" data-copy="slug-output">Copy</button>
-        </div>
-      </section>
-
-      <section class="card" aria-labelledby="hash-title">
-        <h2 id="hash-title">SHA Hash</h2>
-        <div class="row">
-          <label class="field grow">
-            <span>Text</span>
-            <input id="hash-input" type="text" value="webkit" />
+        <section class="panel" id="slug" aria-labelledby="slug-title">
+          <h1 id="slug-title">URL slug</h1>
+          <label class="field">Title or phrase
+            <input id="slug-input" type="text" value="Été à Salé: Web &amp; Dev!" />
           </label>
-          <label class="field">
-            <span>Algorithm</span>
+          <div class="result">
+            <code id="slug-output"></code>
+            <button class="button" type="button" data-copy="slug-output" aria-label="Copy slug">Copy</button>
+          </div>
+        </section>
+
+        <section class="panel" id="hash" aria-labelledby="hash-title">
+          <h1 id="hash-title">SHA hash</h1>
+          <label class="field">Text
+            <textarea id="hash-input" rows="4">webkit</textarea>
+          </label>
+          <label class="field short">Algorithm
             <select id="hash-algo">
-              <option value="SHA-256">SHA-256</option>
-              <option value="SHA-384">SHA-384</option>
-              <option value="SHA-512">SHA-512</option>
+              <option>SHA-256</option>
+              <option>SHA-384</option>
+              <option>SHA-512</option>
             </select>
           </label>
-        </div>
-        <div class="output-row">
-          <code id="hash-output" class="wrap">Computing…</code>
-          <button class="btn" type="button" data-copy="hash-output">Copy</button>
-        </div>
-      </section>
+          <div class="result">
+            <code id="hash-output"></code>
+            <button class="button" type="button" data-copy="hash-output" aria-label="Copy hash">Copy</button>
+          </div>
+        </section>
 
-      <section class="card" aria-labelledby="crypto-title">
-        <h2 id="crypto-title">Secret &amp; UUID</h2>
-        <div class="row">
-          <label class="field">
-            <span>Secret bytes</span>
-            <input id="secret-bytes" type="number" min="16" max="1024" value="32" />
+        <section class="panel" id="random" aria-labelledby="random-title">
+          <h1 id="random-title">Secrets and UUIDs</h1>
+          <div class="controls">
+            <label class="field short">Secret length in bytes
+              <input id="secret-bytes" type="number" min="16" max="1024" value="32" />
+            </label>
+            <button id="gen-secret" class="button primary" type="button">Generate secret</button>
+          </div>
+          <div class="result">
+            <code id="secret-output"></code>
+            <button class="button" type="button" data-copy="secret-output" aria-label="Copy secret">Copy</button>
+          </div>
+          <div class="controls">
+            <button id="gen-uuid" class="button primary" type="button">Generate UUID</button>
+          </div>
+          <div class="result">
+            <code id="uuid-output"></code>
+            <button class="button" type="button" data-copy="uuid-output" aria-label="Copy UUID">Copy</button>
+          </div>
+        </section>
+
+        <section class="panel" id="jwt" aria-labelledby="jwt-title">
+          <h1 id="jwt-title">JWT reader</h1>
+          <p class="hint">Signatures are not verified. Don't use this output to decide who someone is.</p>
+          <label class="field">Token
+            <textarea id="jwt-input" rows="4" spellcheck="false" placeholder="Paste header.payload.signature"></textarea>
           </label>
-          <button id="gen-secret" class="btn primary" type="button">Generate secret</button>
-          <button id="gen-uuid" class="btn" type="button">New UUID</button>
-        </div>
-        <div class="output-row">
-          <code id="secret-output" class="wrap"></code>
-          <button class="btn" type="button" data-copy="secret-output">Copy</button>
-        </div>
-        <div class="output-row">
-          <code id="uuid-output"></code>
-          <button class="btn" type="button" data-copy="uuid-output">Copy</button>
-        </div>
-      </section>
-
-      <section class="card span-full" aria-labelledby="jwt-title">
-        <h2 id="jwt-title">JWT Inspector</h2>
-        <p class="hint">Decodes locally without verifying signatures — never trust for auth.</p>
-        <label class="field">
-          <span>Token</span>
-          <textarea id="jwt-input" rows="2" placeholder="Paste header.payload.signature"></textarea>
-        </label>
-        <pre id="jwt-output" class="code-block">Waiting for a JWT…</pre>
-      </section>
-    </main>
-
-    <footer class="container footer">
-      <span>CLI: <code>webkit new</code> · <code>serve --spa</code> · <code>contrast</code> · <code>slug</code> · <code>hash</code> · <code>secret</code> · <code>uuid</code> · <code>jwt</code></span>
-    </footer>
+          <p id="jwt-claims" class="claims" aria-live="polite"></p>
+          <pre id="jwt-output" class="result"></pre>
+        </section>
+      </main>
+    </div>
   </body>
 </html>

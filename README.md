@@ -7,7 +7,12 @@
 
 A zero-dependency toolkit for modern web development. Includes an interactive browser playground, a starter template, a live-reload dev server with SPA fallback, everyday CLI utilities with `--json` output, and lightweight typed browser helpers.
 
-**Live Playground:** https://web-development-red1gr.vercel.app
+**[Open the live playground](https://web-development-red1gr.vercel.app)**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/playground-dark.png">
+  <img alt="The webkit playground showing the color contrast checker" src="docs/playground-light.png">
+</picture>
 
 ## Highlights
 

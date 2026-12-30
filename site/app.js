@@ -1,90 +1,94 @@
+import { contrastRatio, decodeJwt, describeClaims, parseHex, slugify } from "./core.js";
+
 const $ = (id) => document.getElementById(id);
 
-function parseHex(hex) {
-  const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
-  if (!match) return null;
-  const digits = match[1].length === 3 ? [...match[1]].map((c) => c + c).join("") : match[1];
-  return {
-    hex: `#${digits.toLowerCase()}`,
-    rgb: [0, 2, 4].map((i) => parseInt(digits.slice(i, i + 2), 16) / 255),
-  };
+// One tool at a time, chosen by the URL hash so each tool can be linked.
+const panels = [...document.querySelectorAll(".panel")];
+
+function showTool() {
+  const active = panels.find((panel) => `#${panel.id}` === location.hash) ?? panels[0];
+  for (const panel of panels) panel.hidden = panel !== active;
+  for (const link of document.querySelectorAll(".tools a")) {
+    if (link.hash === `#${active.id}`) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
 }
 
-function luminance(rgb) {
-  const [r, g, b] = rgb.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
+addEventListener("hashchange", showTool);
+
+const GRADES = [
+  ["Normal text, AA", 4.5],
+  ["Normal text, AAA", 7],
+  ["Large text, AA", 3],
+  ["Large text, AAA", 4.5],
+];
 
 function updateContrast() {
   const fg = parseHex($("fg-hex").value);
   const bg = parseHex($("bg-hex").value);
+  $("fg-hex").setAttribute("aria-invalid", String(!fg));
+  $("bg-hex").setAttribute("aria-invalid", String(!bg));
   if (!fg || !bg) {
-    $("contrast-ratio").textContent = "Invalid hex";
-    $("contrast-badges").innerHTML = "";
+    $("contrast-ratio").textContent = "Enter a hex color";
+    $("contrast-grades").replaceChildren();
     return;
   }
-  $("fg-picker").value = fg.hex;
-  $("bg-picker").value = bg.hex;
-  $("contrast-preview").style.color = fg.hex;
-  $("contrast-preview").style.background = bg.hex;
+  $("fg-picker").value = fg;
+  $("bg-picker").value = bg;
+  $("specimen").style.color = fg;
+  $("specimen").style.background = bg;
 
-  const [light, dark] = [luminance(fg.rgb), luminance(bg.rgb)].sort((a, b) => b - a);
-  const ratio = (light + 0.05) / (dark + 0.05);
+  const ratio = contrastRatio(fg, bg);
   $("contrast-ratio").textContent = `${ratio.toFixed(2)}:1`;
-
-  const checks = [
-    ["AA", ratio >= 4.5],
-    ["AAA", ratio >= 7],
-    ["AA Large", ratio >= 3],
-    ["AAA Large", ratio >= 4.5],
-  ];
-  $("contrast-badges").innerHTML = checks
-    .map(([label, pass]) => `<span class="badge ${pass ? "pass" : "fail"}">${label} ${pass ? "pass" : "fail"}</span>`)
-    .join("");
+  $("contrast-grades").replaceChildren(
+    ...GRADES.map(([label, minimum]) => {
+      const item = document.createElement("li");
+      const pass = ratio >= minimum;
+      item.className = pass ? "pass" : "fail";
+      const name = document.createElement("span");
+      name.textContent = label;
+      const result = document.createElement("strong");
+      result.textContent = pass ? "Pass" : "Fail";
+      item.append(name, result);
+      return item;
+    }),
+  );
 }
 
-for (const [picker, text] of [
-  ["fg-picker", "fg-hex"],
-  ["bg-picker", "bg-hex"],
-]) {
-  $(picker).addEventListener("input", (event) => {
-    $(text).value = event.target.value;
+for (const side of ["fg", "bg"]) {
+  $(`${side}-picker`).addEventListener("input", (event) => {
+    $(`${side}-hex`).value = event.target.value;
     updateContrast();
   });
-  $(text).addEventListener("input", updateContrast);
+  $(`${side}-hex`).addEventListener("input", updateContrast);
 }
 
-function slugify(value) {
-  // Strip accents from Latin letters only: in other scripts the marks carry meaning.
-  return value
-    .normalize("NFKD")
-    .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
-    .normalize("NFC")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-$("slug-input").addEventListener("input", (event) => {
-  $("slug-output").textContent = slugify(event.target.value);
+$("swap").addEventListener("click", () => {
+  [$("fg-hex").value, $("bg-hex").value] = [$("bg-hex").value, $("fg-hex").value];
+  updateContrast();
 });
 
+function updateSlug() {
+  $("slug-output").textContent = slugify($("slug-input").value);
+}
+$("slug-input").addEventListener("input", updateSlug);
+
+let hashRun = 0;
 async function updateHash() {
+  const run = ++hashRun;
   const data = new TextEncoder().encode($("hash-input").value);
   const digest = await crypto.subtle.digest($("hash-algo").value, data);
-  const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  $("hash-output").textContent = hex;
+  // A slower, older digest must not overwrite a newer one.
+  if (run !== hashRun) return;
+  $("hash-output").textContent = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
-
 $("hash-input").addEventListener("input", updateHash);
 $("hash-algo").addEventListener("change", updateHash);
 
 function generateSecret() {
-  const size = Math.min(1024, Math.max(16, Number($("secret-bytes").value) || 32));
+  const size = Math.trunc(Math.min(1024, Math.max(16, Number($("secret-bytes").value) || 32)));
   $("secret-bytes").value = String(size);
-  const bytes = new Uint8Array(size);
-  crypto.getRandomValues(bytes);
-  const binary = String.fromCharCode(...bytes);
+  const binary = String.fromCharCode(...crypto.getRandomValues(new Uint8Array(size)));
   $("secret-output").textContent = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
@@ -95,46 +99,44 @@ function generateUuid() {
 $("gen-secret").addEventListener("click", generateSecret);
 $("gen-uuid").addEventListener("click", generateUuid);
 
-function decodeBase64Url(part) {
-  const padded = part.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(part.length / 4) * 4, "=");
-  return new TextDecoder().decode(Uint8Array.from(atob(padded), (c) => c.charCodeAt(0)));
+function updateJwt() {
+  const token = $("jwt-input").value.trim();
+  let output = "The decoded header and payload appear here.";
+  let claims = "";
+  if (token) {
+    try {
+      const decoded = decodeJwt(token);
+      output = JSON.stringify(decoded, null, 2);
+      claims = describeClaims(decoded.payload).join("\n");
+    } catch (error) {
+      output = error.message;
+    }
+  }
+  $("jwt-output").textContent = output;
+  $("jwt-claims").textContent = claims;
 }
-
-$("jwt-input").addEventListener("input", (event) => {
-  const token = event.target.value.trim();
-  if (!token) {
-    $("jwt-output").textContent = "Waiting for a JWT…";
-    return;
-  }
-  const parts = token.split(".");
-  if (parts.length !== 3) {
-    $("jwt-output").textContent = "Invalid JWT: expected three dot-separated parts.";
-    return;
-  }
-  try {
-    const header = JSON.parse(decodeBase64Url(parts[0]));
-    const payload = JSON.parse(decodeBase64Url(parts[1]));
-    $("jwt-output").textContent = JSON.stringify({ header, payload }, null, 2);
-  } catch {
-    $("jwt-output").textContent = "Invalid JWT: could not decode header or payload JSON.";
-  }
-});
+$("jwt-input").addEventListener("input", updateJwt);
 
 for (const button of document.querySelectorAll("[data-copy]")) {
+  let timer;
   button.addEventListener("click", async () => {
     const text = $(button.dataset.copy).textContent;
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      button.textContent = "Copied!";
+      button.textContent = "Copied";
     } catch {
       button.textContent = "Copy failed";
     }
-    setTimeout(() => (button.textContent = "Copy"), 1200);
+    clearTimeout(timer);
+    timer = setTimeout(() => (button.textContent = "Copy"), 1200);
   });
 }
 
+showTool();
 updateContrast();
+updateSlug();
 updateHash();
+updateJwt();
 generateSecret();
 generateUuid();
