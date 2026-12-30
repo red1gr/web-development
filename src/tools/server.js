@@ -31,11 +31,19 @@ function injectReload(html) {
 }
 
 async function resolveFile(root, url) {
-  const path = decodeURIComponent(new URL(url, "http://localhost").pathname);
+  const { pathname, search } = new URL(url, "http://localhost");
+  const path = decodeURIComponent(pathname);
   if (path.split(/[/\\]/).some((part) => part.startsWith("."))) return null;
   let file = await realpath(join(root, path));
-  if ((await stat(file)).isDirectory()) file = await realpath(join(file, "index.html"));
-  return file.startsWith(root + sep) ? file : null;
+  if ((await stat(file)).isDirectory()) {
+    file = await realpath(join(file, "index.html"));
+    // Without the trailing slash, relative asset URLs would resolve one level up.
+    if (file.startsWith(root + sep) && !pathname.endsWith("/")) {
+      // Collapse leading slashes so the Location can never point to another host.
+      return { redirect: `${pathname.replace(/^\/+/, "/")}/${search}` };
+    }
+  }
+  return file.startsWith(root + sep) ? { file } : null;
 }
 
 /** Serve `directory` on localhost and reload open pages when a file changes. */
@@ -56,8 +64,10 @@ export async function startServer(directory, { port = 3000, spa = false } = {}) 
       return request.on("close", () => clients.delete(response));
     }
     try {
-      let file = await resolveFile(root, request.url);
-      if (!file) throw new Error("outside root");
+      const resolved = await resolveFile(root, request.url);
+      if (!resolved) throw new Error("outside root");
+      const { file, redirect } = resolved;
+      if (redirect) return response.writeHead(301, { location: redirect }).end();
       let body = await readFile(file);
       if (extname(file) === ".html") body = injectReload(body.toString());
       response.writeHead(200, {
@@ -100,7 +110,10 @@ export async function startServer(directory, { port = 3000, spa = false } = {}) 
   });
 
   let timer;
-  const watcher = watch(root, { recursive: true }, () => {
+  const watcher = watch(root, { recursive: true }, (_event, filename) => {
+    // Dotfiles and dependencies (.git, node_modules) should not trigger reloads.
+    const parts = filename?.split(/[/\\]/) ?? [];
+    if (parts.some((part) => part.startsWith(".") || part === "node_modules")) return;
     clearTimeout(timer);
     timer = setTimeout(() => {
       clients.forEach((client) => {
@@ -108,6 +121,7 @@ export async function startServer(directory, { port = 3000, spa = false } = {}) 
       });
     }, 80);
   });
+  watcher.on("error", (error) => console.error(`Live reload stopped: ${error.message}`));
 
   return {
     url: `http://localhost:${server.address().port}`,

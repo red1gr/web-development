@@ -83,6 +83,24 @@ test("fetchJson retries GET server errors, skips POST retries, and respects Abor
   assert.equal(hits, 4);
 });
 
+test("fetchJson reads method and signal from a Request object", async (t) => {
+  let hits = 0;
+  const server = createServer((request, response) => {
+    hits++;
+    response.writeHead(503).end();
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  const url = `http://127.0.0.1:${server.address().port}`;
+
+  await assert.rejects(fetchJson(new Request(url, { method: "POST" }), { backoff: 1 }), HttpError);
+  assert.equal(hits, 1);
+
+  const signal = AbortSignal.abort();
+  await assert.rejects(fetchJson(new Request(url, { signal }), { backoff: 1 }), { name: "AbortError" });
+  assert.equal(hits, 1);
+});
+
 test("createEventBus supports on, once, off, unsubscribe, and clear", () => {
   const bus = createEventBus();
   const seen = [];

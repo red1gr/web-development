@@ -17,12 +17,16 @@ const isTransient = (error) =>
  */
 export async function fetchJson(url, options = {}) {
   const { retries = 2, timeout = 8000, backoff = 300, signal, ...init } = options;
-  const method = (init.method ?? "GET").toUpperCase();
+  const request = url instanceof Request ? url : null;
+  const method = (init.method ?? request?.method ?? "GET").toUpperCase();
+  const callerSignal = signal ?? request?.signal;
   const attempts = method === "GET" || method === "HEAD" ? retries + 1 : 1;
 
   for (let attempt = 1; ; attempt++) {
     const timeoutSignal = AbortSignal.timeout(timeout);
-    const requestSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
+    const requestSignal = callerSignal
+      ? AbortSignal.any([callerSignal, timeoutSignal])
+      : timeoutSignal;
     try {
       const response = await fetch(url, { ...init, signal: requestSignal });
       if (!response.ok) throw new HttpError(response);
@@ -30,7 +34,7 @@ export async function fetchJson(url, options = {}) {
     } catch (error) {
       if (
         attempt >= attempts ||
-        signal?.aborted ||
+        callerSignal?.aborted ||
         error instanceof SyntaxError ||
         !isTransient(error)
       ) {

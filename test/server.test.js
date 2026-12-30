@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -50,6 +50,22 @@ test("scaffold and serve a site safely", async (t) => {
   assert.equal((await send("GET", "/..%2Fprivate.txt")).status, 404);
   assert.equal((await send("GET", "/%E0%A4%A")).status, 404);
   assert.equal((await send("GET", "/", { host: "evil.example" })).status, 403);
+});
+
+test("dev server redirects directories to a trailing slash", async (t) => {
+  const base = await mkdtemp(join(tmpdir(), "webkit-dir-"));
+  await mkdir(join(base, "docs"));
+  await writeFile(join(base, "docs", "index.html"), "<body></body>");
+  const server = await startServer(base, { port: 0 });
+  t.after(async () => {
+    await server.close();
+    await rm(base, { recursive: true, force: true });
+  });
+
+  const response = await fetch(`${server.url}/docs?a=1`, { redirect: "manual" });
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.get("location"), "/docs/?a=1");
+  assert.equal((await fetch(`${server.url}/docs/`)).status, 200);
 });
 
 test("dev server supports SPA fallback for extensionless routes", async (t) => {

@@ -55,7 +55,10 @@ const commands = {
   },
   async serve() {
     const port = args[1] === undefined ? 3000 : parseInteger(args[1], "Port", 0, 65535);
-    const { url } = await startServer(args[0] ?? ".", { port, spa });
+    const { url } = await startServer(args[0] ?? ".", { port, spa }).catch((error) => {
+      if (error.code !== "EADDRINUSE") throw error;
+      throw new Error(`Port ${port} is already in use. Try: webkit serve ${args[0] ?? "."} ${port + 1}`);
+    });
     console.log(asJson ? JSON.stringify({ url, spa }) : `Serving on ${url}${spa ? " (SPA)" : ""} (Ctrl+C to stop)`);
   },
   contrast() {

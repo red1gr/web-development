@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Favicon, social meta tags and security headers for the playground.
+- Node.js 24 in the CI matrix.
+
+### Fixed
+
+- `fetchJson()` no longer retries a POST passed as a `Request`, and honors the `Request`'s abort signal.
+- `slugify()` keeps combining marks in non-Latin scripts.
+- Dev server redirects directory URLs to a trailing slash, ignores dotfile and `node_modules` changes, and reports watcher errors.
+- `webkit serve` explains a busy port.
+- Playground copy buttons report clipboard failures.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added

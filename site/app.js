@@ -55,11 +55,13 @@ for (const [picker, text] of [
 }
 
 function slugify(value) {
+  // Strip accents from Latin letters only: in other scripts the marks carry meaning.
   return value
     .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
+    .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
+    .normalize("NFC")
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")
     .replace(/^-+|-+$/g, "");
 }
 
@@ -122,10 +124,13 @@ for (const button of document.querySelectorAll("[data-copy]")) {
   button.addEventListener("click", async () => {
     const text = $(button.dataset.copy).textContent;
     if (!text) return;
-    await navigator.clipboard.writeText(text);
-    const original = button.textContent;
-    button.textContent = "Copied!";
-    setTimeout(() => (button.textContent = original), 1200);
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = "Copied!";
+    } catch {
+      button.textContent = "Copy failed";
+    }
+    setTimeout(() => (button.textContent = "Copy"), 1200);
   });
 }
 
