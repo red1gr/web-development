@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { contrast } from "../src/tools/color.js";
-import { decodeJwt, secret, slugify } from "../src/tools/text.js";
+import { decodeJwt, secret, slugify, uuid } from "../src/tools/text.js";
 
 test("contrast follows WCAG", () => {
   const max = contrast("#000", "#fff");
@@ -24,6 +24,9 @@ test("text tools", () => {
     sub: "1",
   });
   assert.throws(() => decodeJwt("abc"));
+  assert.throws(() => decodeJwt("bm90LWpzb24.e30."), /Invalid JWT header/);
+  assert.throws(() => decodeJwt(`${part({ alg: "none" })}.${part("text")}.`), /Invalid JWT payload/);
   assert.equal(secret(32).length, 43);
   assert.throws(() => secret(4));
+  assert.match(uuid(), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
 });

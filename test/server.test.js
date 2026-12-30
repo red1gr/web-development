@@ -12,6 +12,7 @@ test("scaffold and serve a site safely", async (t) => {
   const base = await mkdtemp(join(tmpdir(), "webkit-"));
   const site = join(base, "site");
   await writeFile(join(base, "private.txt"), "secret");
+  await assert.rejects(scaffold(""), /Target folder is required/);
   await scaffold(site);
   await assert.rejects(scaffold(site), /not empty/);
   await writeFile(join(site, ".env"), "KEY=1");
@@ -28,7 +29,9 @@ test("scaffold and serve a site safely", async (t) => {
       request({ host: "127.0.0.1", port, method, path, headers }, (response) => {
         let body = "";
         response.on("data", (chunk) => (body += chunk));
-        response.on("end", () => resolve({ status: response.statusCode, body }));
+        response.on("end", () =>
+          resolve({ status: response.statusCode, headers: response.headers, body }),
+        );
       })
         .on("error", reject)
         .end();
@@ -36,6 +39,7 @@ test("scaffold and serve a site safely", async (t) => {
 
   const home = await send("GET", "/");
   assert.equal(home.status, 200);
+  assert.equal(home.headers["x-content-type-options"], "nosniff");
   assert.match(home.body, /EventSource.*<\/body>/s);
 
   const head = await send("HEAD", "/");
