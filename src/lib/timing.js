@@ -21,3 +21,20 @@ export function throttle(fn, wait) {
     fn(...args);
   };
 }
+
+/**
+ * Retry an async function with exponential backoff.
+ * Honors `signal` to cancel pending retries immediately.
+ */
+export async function retry(fn, options = {}) {
+  const { retries = 2, backoff = 200, shouldRetry = () => true, signal } = options;
+  for (let attempt = 0; ; attempt++) {
+    signal?.throwIfAborted();
+    try {
+      return await fn(attempt);
+    } catch (error) {
+      if (attempt >= retries || signal?.aborted || !shouldRetry(error, attempt)) throw error;
+      await sleep(backoff * 2 ** attempt);
+    }
+  }
+}
