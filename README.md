@@ -48,6 +48,7 @@ webkit serve my-site 8080
 | `webkit slug <words...>` | Generate a normalized, URL-safe slug |
 | `webkit jwt <token>` | Decode a JWT header and payload (no signature verification) |
 | `webkit secret [bytes]` | Generate a base64url random secret (`16`–`1024`, default `32`) |
+| `webkit uuid` | Generate a random UUID v4 |
 | `webkit -h, --help` | Show CLI usage and options |
 | `webkit -v, --version` | Show current version |
 
@@ -84,7 +85,7 @@ window.addEventListener("resize", debounce(() => console.log(innerWidth), 200));
 
 | Function | Description |
 | --- | --- |
-| `fetchJson(url, options)` | Fetch JSON with timeout and exponential backoff retries for `GET`/`HEAD` |
+| `fetchJson(url, options)` | Fetch JSON with timeout, caller `AbortSignal` support, and retries for `GET`/`HEAD` |
 | `HttpError` | Error subclass thrown for non-2xx HTTP responses (`error.status`) |
 | `createStore(prefix, backend)` | Prefixed JSON wrapper around Web Storage that never throws |
 | `debounce(fn, wait)` | Delay execution until calls stop; exposes `.cancel()` |
@@ -111,6 +112,7 @@ See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 ```text
 .
 ├── bin/webkit.js          # CLI entry point
+├── scripts/check.js       # Cross-platform recursive syntax checker
 ├── src/
 │   ├── lib/               # Browser utilities + TypeScript definitions
 │   └── tools/             # Color, text, scaffold, and dev server modules
