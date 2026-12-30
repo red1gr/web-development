@@ -16,17 +16,26 @@ const isTransient = (error) =>
  * with exponential backoff, for GET and HEAD requests only.
  */
 export async function fetchJson(url, options = {}) {
-  const { retries = 2, timeout = 8000, backoff = 300, ...init } = options;
+  const { retries = 2, timeout = 8000, backoff = 300, signal, ...init } = options;
   const method = (init.method ?? "GET").toUpperCase();
   const attempts = method === "GET" || method === "HEAD" ? retries + 1 : 1;
 
   for (let attempt = 1; ; attempt++) {
+    const timeoutSignal = AbortSignal.timeout(timeout);
+    const requestSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
     try {
-      const response = await fetch(url, { ...init, signal: AbortSignal.timeout(timeout) });
+      const response = await fetch(url, { ...init, signal: requestSignal });
       if (!response.ok) throw new HttpError(response);
       return response.status === 204 || method === "HEAD" ? null : await response.json();
     } catch (error) {
-      if (attempt >= attempts || error instanceof SyntaxError || !isTransient(error)) throw error;
+      if (
+        attempt >= attempts ||
+        signal?.aborted ||
+        error instanceof SyntaxError ||
+        !isTransient(error)
+      ) {
+        throw error;
+      }
       await sleep(backoff * 2 ** (attempt - 1));
     }
   }

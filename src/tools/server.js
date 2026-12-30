@@ -63,6 +63,7 @@ export async function startServer(directory, { port = 3000 } = {}) {
       response.writeHead(200, {
         "content-type": TYPES[extname(file)] ?? "application/octet-stream",
         "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
       });
       response.end(request.method === "HEAD" ? undefined : body);
     } catch {
@@ -78,7 +79,11 @@ export async function startServer(directory, { port = 3000 } = {}) {
   let timer;
   const watcher = watch(root, { recursive: true }, () => {
     clearTimeout(timer);
-    timer = setTimeout(() => clients.forEach((client) => client.write("data: reload\n\n")), 80);
+    timer = setTimeout(() => {
+      clients.forEach((client) => {
+        if (!client.writableEnded) client.write("data: reload\n\n");
+      });
+    }, 80);
   });
 
   return {
