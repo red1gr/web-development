@@ -4,7 +4,7 @@ import { extname, join } from "node:path";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
-const ROOTS = ["bin", "scripts", "src", "template", "test"];
+const ROOTS = ["bin", "scripts", "site", "src", "template", "test"];
 const JS_EXTS = new Set([".js", ".mjs"]);
 
 async function collect(dir) {

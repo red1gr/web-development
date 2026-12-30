@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Zero-dependency web development toolkit: WCAG contrast checker, slug generator, hash generator, secret & UUID generator, and JWT inspector."
+    />
+    <title>webkit — Web Dev Toolkit</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="container header">
+      <div>
+        <h1>webkit</h1>
+        <p class="subtitle">Zero-dependency web development toolkit — runs entirely in your browser.</p>
+      </div>
+      <a class="repo-link" href="https://github.com/red1gr/web-development" target="_blank" rel="noreferrer">
+        GitHub ↗
+      </a>
+    </header>
+
+    <main class="container grid">
+      <section class="card" aria-labelledby="contrast-title">
+        <h2 id="contrast-title">WCAG Contrast</h2>
+        <div class="row">
+          <label class="field">
+            <span>Text</span>
+            <div class="color-input">
+              <input id="fg-picker" type="color" value="#16181d" aria-label="Text color picker" />
+              <input id="fg-hex" type="text" value="#16181d" spellcheck="false" />
+            </div>
+          </label>
+          <label class="field">
+            <span>Background</span>
+            <div class="color-input">
+              <input id="bg-picker" type="color" value="#ffffff" aria-label="Background color picker" />
+              <input id="bg-hex" type="text" value="#ffffff" spellcheck="false" />
+            </div>
+          </label>
+        </div>
+        <div id="contrast-preview" class="preview">Sample heading &amp; body text</div>
+        <div class="contrast-meta">
+          <strong id="contrast-ratio">17.81:1</strong>
+          <div id="contrast-badges" class="badges"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="slug-title">
+        <h2 id="slug-title">URL Slug</h2>
+        <label class="field">
+          <span>Input text</span>
+          <input id="slug-input" type="text" value="Été à Salé: Web & Dev!" />
+        </label>
+        <div class="output-row">
+          <code id="slug-output">ete-a-sale-web-dev</code>
+          <button class="btn" type="button" data-copy="slug-output">Copy</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="hash-title">
+        <h2 id="hash-title">SHA Hash</h2>
+        <div class="row">
+          <label class="field grow">
+            <span>Text</span>
+            <input id="hash-input" type="text" value="webkit" />
+          </label>
+          <label class="field">
+            <span>Algorithm</span>
+            <select id="hash-algo">
+              <option value="SHA-256">SHA-256</option>
+              <option value="SHA-384">SHA-384</option>
+              <option value="SHA-512">SHA-512</option>
+            </select>
+          </label>
+        </div>
+        <div class="output-row">
+          <code id="hash-output" class="wrap">Computing…</code>
+          <button class="btn" type="button" data-copy="hash-output">Copy</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="crypto-title">
+        <h2 id="crypto-title">Secret &amp; UUID</h2>
+        <div class="row">
+          <label class="field">
+            <span>Secret bytes</span>
+            <input id="secret-bytes" type="number" min="16" max="1024" value="32" />
+          </label>
+          <button id="gen-secret" class="btn primary" type="button">Generate secret</button>
+          <button id="gen-uuid" class="btn" type="button">New UUID</button>
+        </div>
+        <div class="output-row">
+          <code id="secret-output" class="wrap"></code>
+          <button class="btn" type="button" data-copy="secret-output">Copy</button>
+        </div>
+        <div class="output-row">
+          <code id="uuid-output"></code>
+          <button class="btn" type="button" data-copy="uuid-output">Copy</button>
+        </div>
+      </section>
+
+      <section class="card span-full" aria-labelledby="jwt-title">
+        <h2 id="jwt-title">JWT Inspector</h2>
+        <p class="hint">Decodes locally without verifying signatures — never trust for auth.</p>
+        <label class="field">
+          <span>Token</span>
+          <textarea id="jwt-input" rows="2" placeholder="Paste header.payload.signature"></textarea>
+        </label>
+        <pre id="jwt-output" class="code-block">Waiting for a JWT…</pre>
+      </section>
+    </main>
+
+    <footer class="container footer">
+      <span>CLI: <code>webkit new</code> · <code>serve --spa</code> · <code>contrast</code> · <code>slug</code> · <code>hash</code> · <code>secret</code> · <code>uuid</code> · <code>jwt</code></span>
+    </footer>
+  </body>
+</html>
