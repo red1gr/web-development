@@ -5,8 +5,15 @@ import { contrast } from "../src/tools/color.js";
 import { decodeJwt, secret, slugify } from "../src/tools/text.js";
 
 test("contrast follows WCAG", () => {
-  assert.equal(contrast("#000", "#fff").ratio, 21);
+  const max = contrast("#000", "#fff");
+  assert.equal(max.ratio, 21);
+  assert.equal(max.aa, true);
+  assert.equal(max.aaa, true);
+  assert.equal(max.aaLarge, true);
+  assert.equal(max.aaaLarge, true);
+
   assert.deepEqual([contrast("#777", "#fff").aa, contrast("#767676", "#fff").aa], [false, true]);
+  assert.equal(contrast("#777", "#fff").aaLarge, true);
   assert.throws(() => contrast("red", "#fff"));
 });
 

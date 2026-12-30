@@ -12,9 +12,15 @@ function luminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** WCAG 2.x contrast ratio and pass levels for normal-size text. */
+/** WCAG 2.x contrast ratio and pass levels for normal and large text. */
 export function contrast(foreground, background) {
   const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
   const ratio = (light + 0.05) / (dark + 0.05);
-  return { ratio, aa: ratio >= 4.5, aaa: ratio >= 7 };
+  return {
+    ratio,
+    aa: ratio >= 4.5,
+    aaa: ratio >= 7,
+    aaLarge: ratio >= 3,
+    aaaLarge: ratio >= 4.5,
+  };
 }
