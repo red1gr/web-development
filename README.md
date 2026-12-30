@@ -1,10 +1,23 @@
 # webkit
 
-A web development kit with no dependencies: a starter template, a live-reload server, everyday command-line tools and small browser utilities.
+[![CI](https://github.com/red1gr/web-development/actions/workflows/ci.yml/badge.svg)](https://github.com/red1gr/web-development/actions/workflows/ci.yml)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-blue)](package.json)
+[![License](https://img.shields.io/badge/license-Apache%202.0-lightgrey)](LICENSE)
 
-## Setup
+A zero-dependency toolkit for modern web development. Includes a starter template, a live-reload dev server, everyday CLI utilities, and lightweight browser helpers with TypeScript declarations.
 
-Needs Node.js 20 or newer.
+## Highlights
+
+- **Zero dependencies** — built exclusively on Node.js built-ins and standard Web APIs.
+- **Starter template** — semantic HTML, light/dark CSS using `light-dark()`, and an ES module entry point.
+- **Live-reload dev server** — Server-Sent Events reload with dotfile filtering, path traversal protection, and Host header validation.
+- **Everyday CLI tools** — WCAG contrast checker, URL slug generator, JWT decoder, and cryptographic secret generator.
+- **Typed browser utilities** — copy-ready ES modules in `src/lib` accompanied by `index.d.ts` declarations.
+
+## Quick Start
+
+Requires **Node.js 20+**.
 
 ```bash
 git clone https://github.com/red1gr/web-development.git
@@ -12,31 +25,52 @@ cd web-development
 npm link
 ```
 
-`npm link` makes the `webkit` command available everywhere.
-
-## Start a site
+Create and serve a new project:
 
 ```bash
 webkit new my-site
 webkit serve my-site
 ```
 
-Open http://localhost:3000. Saving a file reloads the page. To use another port: `webkit serve my-site 8080`.
+Open `http://localhost:3000`. Editing and saving files reloads the browser automatically. Pass a custom port if needed:
 
-## Commands
+```bash
+webkit serve my-site 8080
+```
 
-| Command                      | What it does                     |
-| ---------------------------- | -------------------------------- |
-| `webkit new <folder>`        | Create a starter site            |
-| `webkit serve [folder] [port]` | Dev server with live reload    |
-| `webkit contrast "#767676" "#fff"` | Check WCAG text contrast   |
-| `webkit slug Hello World`    | Make a URL slug                  |
-| `webkit jwt <token>`         | Decode a JWT without verifying it |
-| `webkit secret [bytes]`      | Generate a random secret         |
+## CLI Reference
 
-## Browser utilities
+| Command | Description |
+| --- | --- |
+| `webkit new <folder>` | Create a starter site in a new or empty directory |
+| `webkit serve [folder] [port]` | Start the local live-reload dev server (default port `3000`) |
+| `webkit contrast <text> <bg>` | Check WCAG 2.x contrast ratio for normal and large text |
+| `webkit slug <words...>` | Generate a normalized, URL-safe slug |
+| `webkit jwt <token>` | Decode a JWT header and payload (no signature verification) |
+| `webkit secret [bytes]` | Generate a base64url random secret (`16`–`1024`, default `32`) |
+| `webkit -h, --help` | Show CLI usage and options |
+| `webkit -v, --version` | Show current version |
 
-Plain ES modules in `src/lib`. Copy the folder into your project and import what you need:
+### Examples
+
+```bash
+# Check contrast accessibility
+webkit contrast "#767676" "#fff"
+
+# Generate a clean slug
+webkit slug "Été à Salé: Web & Dev!"
+# ete-a-sale-web-dev
+
+# Generate a 32-byte random secret
+webkit secret
+
+# Decode a JWT payload for inspection
+webkit jwt "<header>.<payload>.<signature>"
+```
+
+## Browser Utilities
+
+Plain ES modules located in `src/lib` with TypeScript types in `src/lib/index.d.ts`. Copy the folder into your project or import via package exports:
 
 ```js
 import { createStore, debounce, fetchJson } from "./lib/index.js";
@@ -48,25 +82,55 @@ store.set("users", users);
 window.addEventListener("resize", debounce(() => console.log(innerWidth), 200));
 ```
 
-| Function                  | What it does                                        |
-| ------------------------- | --------------------------------------------------- |
-| `fetchJson(url, options)` | JSON requests with timeout and retries for GET/HEAD |
-| `createStore(prefix)`     | `localStorage` that does not throw                  |
-| `debounce(fn, ms)`        | Run after calls stop                                |
-| `throttle(fn, ms)`        | Run at most once per interval                       |
-| `sleep(ms)`               | Promise-based delay                                 |
+| Function | Description |
+| --- | --- |
+| `fetchJson(url, options)` | Fetch JSON with timeout and exponential backoff retries for `GET`/`HEAD` |
+| `HttpError` | Error subclass thrown for non-2xx HTTP responses (`error.status`) |
+| `createStore(prefix, backend)` | Prefixed JSON wrapper around Web Storage that never throws |
+| `debounce(fn, wait)` | Delay execution until calls stop; exposes `.cancel()` |
+| `throttle(fn, wait)` | Limit execution to at most once per interval (leading edge) |
+| `sleep(ms)` | Promise-based delay helper |
 
-## Starter template
+## Starter Template
 
-`template/` holds semantic HTML, a small CSS base with light and dark themes, and a module script. The CSS uses `light-dark()`, so it needs a browser from 2024 or later.
+The `template/` directory provides a minimal baseline:
+
+- `index.html` — semantic HTML5 document
+- `styles.css` — lightweight CSS reset, focus styles, reduced-motion guard, and automatic light/dark theming via `light-dark()` (2024+ browsers)
+- `main.js` — clean ES module script
+
+## Security Notes
+
+- **Dev server:** intended for local development only. It binds to `127.0.0.1`, validates the `Host` header against DNS rebinding, blocks dotfiles, and resolves symlinks inside the root directory.
+- **JWT decoder:** `webkit jwt` only decodes Base64URL JSON for debugging. It does **not** verify signatures—never trust its output for authentication or authorization.
+
+See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
+
+## Project Structure
+
+```text
+.
+├── bin/webkit.js          # CLI entry point
+├── src/
+│   ├── lib/               # Browser utilities + TypeScript definitions
+│   └── tools/             # Color, text, scaffold, and dev server modules
+├── template/              # Starter HTML, CSS, and JS files
+└── test/                  # Built-in node:test suites
+```
 
 ## Development
 
 ```bash
-npm test
+npm run check          # Syntax-check CLI and source modules
+npm test               # Run test suite with node:test
+npm run test:coverage  # Run tests with coverage report
 ```
 
-The dev server is for local use only. It listens on `127.0.0.1` and does not serve dotfiles.
+Contributions are welcome—please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 ## License
 
