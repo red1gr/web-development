@@ -5,7 +5,9 @@
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-blue)](package.json)
 [![License](https://img.shields.io/badge/license-Apache%202.0-lightgrey)](LICENSE)
 
-A zero-dependency toolkit for modern web development. Includes a starter template, a live-reload dev server, everyday CLI utilities, and lightweight browser helpers with TypeScript declarations.
+A zero-dependency toolkit for modern web development. Includes an interactive browser playground, a starter template, a live-reload dev server with SPA fallback, everyday CLI utilities with `--json` output, and lightweight typed browser helpers.
+
+**Live Playground:** https://web-development-red1gr.vercel.app
 
 ## Highlights
 
@@ -49,6 +51,9 @@ webkit serve my-site 8080
 | `webkit jwt <token>` | Decode a JWT header and payload (no signature verification) |
 | `webkit secret [bytes]` | Generate a base64url random secret (`16`–`1024`, default `32`) |
 | `webkit uuid` | Generate a random UUID v4 |
+| `webkit hash <text> [algo]` | Hash UTF-8 text (`sha256`, `sha384`, or `sha512`) |
+| `--json` | Emit structured JSON output (where supported) |
+| `--spa` | Serve `index.html` fallback for extensionless routes in `serve` |
 | `webkit -h, --help` | Show CLI usage and options |
 | `webkit -v, --version` | Show current version |
 
@@ -88,6 +93,8 @@ window.addEventListener("resize", debounce(() => console.log(innerWidth), 200));
 | `fetchJson(url, options)` | Fetch JSON with timeout, caller `AbortSignal` support, and retries for `GET`/`HEAD` |
 | `HttpError` | Error subclass thrown for non-2xx HTTP responses (`error.status`) |
 | `createStore(prefix, backend)` | Prefixed JSON wrapper around Web Storage that never throws |
+| `createEventBus()` | Minimal pub/sub bus (`on`, `once`, `off`, `emit`, `clear`) |
+| `retry(fn, options)` | Async retry with exponential backoff, `shouldRetry`, and `AbortSignal` |
 | `debounce(fn, wait)` | Delay execution until calls stop; exposes `.cancel()` |
 | `throttle(fn, wait)` | Limit execution to at most once per interval (leading edge) |
 | `sleep(ms)` | Promise-based delay helper |
@@ -113,6 +120,7 @@ See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 .
 ├── bin/webkit.js          # CLI entry point
 ├── scripts/check.js       # Cross-platform recursive syntax checker
+├── site/                  # Interactive browser playground (deployed to Vercel)
 ├── src/
 │   ├── lib/               # Browser utilities + TypeScript definitions
 │   └── tools/             # Color, text, scaffold, and dev server modules

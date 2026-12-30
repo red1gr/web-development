@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2026-12-30
+
+### Added
+
+- Interactive zero-dependency browser playground in `site/` (WCAG contrast, slug, SHA hash, secret, UUID, and JWT inspector) deployed to Vercel.
+- `createEventBus()` pub/sub helper in `src/lib/events.js` with TypeScript declarations.
+- `retry()` async exponential backoff helper with `shouldRetry` and `AbortSignal` support.
+- `hash()` utility and `webkit hash <text> [algo]` command (`sha256`, `sha384`, `sha512`).
+- `--json` structured output flag and `--spa` fallback routing flag in CLI and dev server.
+- Expanded test coverage (`12/12` passing, `97.71%` line coverage).
+
 ## [0.2.0] - 2026-12-30
 
 ### Added
