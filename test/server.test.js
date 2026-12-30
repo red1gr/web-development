@@ -22,10 +22,10 @@ test("scaffold and serve a site safely", async (t) => {
     await rm(base, { recursive: true, force: true });
   });
 
-  const get = (path, headers) =>
+  const send = (method, path, headers) =>
     new Promise((resolve, reject) => {
       const { port } = new URL(server.url);
-      request({ host: "127.0.0.1", port, path, headers }, (response) => {
+      request({ host: "127.0.0.1", port, method, path, headers }, (response) => {
         let body = "";
         response.on("data", (chunk) => (body += chunk));
         response.on("end", () => resolve({ status: response.statusCode, body }));
@@ -34,10 +34,16 @@ test("scaffold and serve a site safely", async (t) => {
         .end();
     });
 
-  const home = await get("/");
+  const home = await send("GET", "/");
   assert.equal(home.status, 200);
-  assert.match(home.body, /EventSource/);
-  assert.equal((await get("/.env")).status, 404);
-  assert.equal((await get("/..%2Fprivate.txt")).status, 404);
-  assert.equal((await get("/", { host: "evil.example" })).status, 403);
+  assert.match(home.body, /EventSource.*<\/body>/s);
+
+  const head = await send("HEAD", "/");
+  assert.equal(head.status, 200);
+  assert.equal(head.body, "");
+
+  assert.equal((await send("GET", "/.env")).status, 404);
+  assert.equal((await send("GET", "/..%2Fprivate.txt")).status, 404);
+  assert.equal((await send("GET", "/%E0%A4%A")).status, 404);
+  assert.equal((await send("GET", "/", { host: "evil.example" })).status, 403);
 });

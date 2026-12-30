@@ -4,20 +4,31 @@ import { createServer } from "node:http";
 import { extname, join, sep } from "node:path";
 
 const TYPES = {
+  ".avif": "image/avif",
   ".css": "text/css; charset=utf-8",
+  ".gif": "image/gif",
   ".html": "text/html; charset=utf-8",
   ".ico": "image/x-icon",
   ".jpg": "image/jpeg",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".map": "application/json; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".txt": "text/plain; charset=utf-8",
+  ".wasm": "application/wasm",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
   ".webp": "image/webp",
   ".woff2": "font/woff2",
+  ".xml": "application/xml; charset=utf-8",
 };
 
 const RELOAD = `<script>new EventSource("/__reload").onmessage = () => location.reload();</script>`;
+
+function injectReload(html) {
+  return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${RELOAD}</body>`) : html + RELOAD;
+}
 
 async function resolveFile(root, url) {
   const path = decodeURIComponent(new URL(url, "http://localhost").pathname);
@@ -48,12 +59,12 @@ export async function startServer(directory, { port = 3000 } = {}) {
       const file = await resolveFile(root, request.url);
       if (!file) throw new Error("outside root");
       let body = await readFile(file);
-      if (extname(file) === ".html") body = body.toString() + RELOAD;
+      if (extname(file) === ".html") body = injectReload(body.toString());
       response.writeHead(200, {
         "content-type": TYPES[extname(file)] ?? "application/octet-stream",
         "cache-control": "no-store",
       });
-      response.end(body);
+      response.end(request.method === "HEAD" ? undefined : body);
     } catch {
       response.writeHead(404).end("Not found");
     }
