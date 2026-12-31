@@ -14,6 +14,7 @@ import {
 } from "../src/lib/index.js";
 
 test("debounce runs once with the last arguments and supports cancel", async () => {
+  /** @type {number[]} */
   const calls = [];
   const run = debounce((value) => calls.push(value), 10);
   run(1);
@@ -28,6 +29,7 @@ test("debounce runs once with the last arguments and supports cancel", async () 
 });
 
 test("throttle drops calls inside the window", () => {
+  /** @type {number[]} */
   const calls = [];
   const run = throttle((value) => calls.push(value), 1000);
   run(1);
@@ -64,9 +66,9 @@ test("fetchJson retries GET server errors, skips POST retries, and respects Abor
     if (hits === 1) return response.writeHead(503).end();
     response.end('{"ok":true}');
   });
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(undefined)));
   t.after(() => server.close());
-  const base = `http://127.0.0.1:${server.address().port}`;
+  const base = `http://127.0.0.1:${/** @type {import("node:net").AddressInfo} */ (server.address()).port}`;
 
   assert.deepEqual(await fetchJson(`${base}/`, { backoff: 1 }), { ok: true });
   assert.equal(hits, 2);
@@ -89,9 +91,9 @@ test("fetchJson reads method and signal from a Request object", async (t) => {
     hits++;
     response.writeHead(503).end();
   });
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(undefined)));
   t.after(() => server.close());
-  const url = `http://127.0.0.1:${server.address().port}`;
+  const url = `http://127.0.0.1:${/** @type {import("node:net").AddressInfo} */ (server.address()).port}`;
 
   await assert.rejects(fetchJson(new Request(url, { method: "POST" }), { backoff: 1 }), HttpError);
   assert.equal(hits, 1);
@@ -103,6 +105,7 @@ test("fetchJson reads method and signal from a Request object", async (t) => {
 
 test("createEventBus supports on, once, off, unsubscribe, and clear", () => {
   const bus = createEventBus();
+  /** @type {string[]} */
   const seen = [];
   const off = bus.on("ping", (v) => seen.push(`on:${v}`));
   bus.once("ping", (v) => seen.push(`once:${v}`));

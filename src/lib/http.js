@@ -1,6 +1,9 @@
 import { sleep } from "./timing.js";
 
 export class HttpError extends Error {
+  /**
+   * @param {Response} response
+   */
   constructor(response) {
     super(`HTTP ${response.status} for ${response.url}`);
     this.name = "HttpError";
@@ -8,12 +11,16 @@ export class HttpError extends Error {
   }
 }
 
+/**
+ * @param {unknown} error
+ */
 const isTransient = (error) =>
   !(error instanceof HttpError) || error.status === 429 || error.status >= 500;
 
 /**
- * Fetch JSON with a timeout. Network errors, 429 and 5xx responses are retried
- * with exponential backoff, for GET and HEAD requests only.
+ * Fetch JSON with a timeout. Network errors, 429 and 5xx responses are retried with exponential backoff, for GET and HEAD requests only.
+ * @param {string | URL | Request} url
+ * @param {import("./index.js").FetchJsonOptions} [options]
  */
 export async function fetchJson(url, options = {}) {
   const { retries = 2, timeout = 8000, backoff = 300, signal, ...init } = options;

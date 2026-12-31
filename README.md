@@ -139,6 +139,11 @@ See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 npm run check          # Syntax-check CLI and source modules
 npm test               # Run test suite with node:test
 npm run test:coverage  # Run tests with coverage report
+
+npm ci                 # Install dev tools (needed for the three below)
+npm run lint           # ESLint
+npm run typecheck      # Type-check the JSDoc annotations
+npm run test:e2e       # Browser tests (first run: npx playwright install chromium)
 ```
 
 Contributions are welcome—please read [CONTRIBUTING.md](CONTRIBUTING.md) first.

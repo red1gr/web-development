@@ -1,12 +1,15 @@
 {
   "compilerOptions": {
     "target": "ES2023",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "checkJs": false,
+    "types": ["node"],
+    "checkJs": true,
+    "maxNodeModuleJsDepth": 0,
     "allowJs": true,
     "strict": true,
     "noEmit": true
   },
-  "include": ["bin", "scripts", "src", "template", "test"]
+  "include": ["bin", "e2e", "scripts", "site", "src", "template", "test", "*.config.js"]
 }

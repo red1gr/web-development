@@ -23,7 +23,11 @@ test("scaffold and serve a site safely", async (t) => {
     await rm(base, { recursive: true, force: true });
   });
 
-  const send = (method, path, headers) =>
+  const send = (
+    /** @type {string} */ method,
+    /** @type {string} */ path,
+    /** @type {Record<string, string>} */ headers = {},
+  ) =>
     new Promise((resolve, reject) => {
       const { port } = new URL(server.url);
       request({ host: "127.0.0.1", port, method, path, headers }, (response) => {
@@ -77,7 +81,7 @@ test("dev server supports SPA fallback for extensionless routes", async (t) => {
     await rm(base, { recursive: true, force: true });
   });
 
-  const get = (path) =>
+  const get = (/** @type {string} */ path) =>
     new Promise((resolve, reject) => {
       const { port } = new URL(server.url);
       request({ host: "127.0.0.1", port, path }, (response) => {

@@ -22,7 +22,7 @@ test("text tools", () => {
   assert.equal(slugify("がぎ 東京"), "がぎ-東京");
   assert.equal(slugify("हिन्दी"), "हिन्दी");
   assert.equal(slugify("Мой йод"), "мой-йод");
-  const part = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const part = (/** @type {unknown} */ value) => Buffer.from(JSON.stringify(value)).toString("base64url");
   assert.deepEqual(decodeJwt(`${part({ alg: "none" })}.${part({ sub: "1" })}.`).payload, {
     sub: "1",
   });

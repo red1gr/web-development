@@ -28,8 +28,12 @@ npm test
 5. Run checks before opening a pull request:
 
 ```bash
+npm ci
+npm run lint
+npm run typecheck
 npm run check
 npm run test:coverage
+npm run test:e2e
 ```
 
 ## Commit Style

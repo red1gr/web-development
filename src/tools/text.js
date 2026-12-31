@@ -1,5 +1,8 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 
+/**
+ * @param {string} text
+ */
 export function slugify(text) {
   // Strip accents from Latin letters only: in other scripts the marks carry meaning.
   return text
@@ -11,6 +14,10 @@ export function slugify(text) {
     .replace(/^-+|-+$/g, "");
 }
 
+/**
+ * @param {string} segment
+ * @param {string} label
+ */
 function decodeSegment(segment, label) {
   try {
     const value = JSON.parse(Buffer.from(segment, "base64url").toString("utf8"));
@@ -23,7 +30,10 @@ function decodeSegment(segment, label) {
   }
 }
 
-/** Read a JWT without verifying it. Never trust the result for authentication. */
+/**
+ * Read a JWT without verifying it. Never trust the result for authentication.
+ * @param {string} token
+ */
 export function decodeJwt(token) {
   const parts = token.split(".");
   if (parts.length !== 3) throw new Error("A JWT has three parts");
@@ -44,7 +54,11 @@ export const uuid = () => randomUUID();
 
 const HASH_ALGOS = new Set(["sha256", "sha384", "sha512"]);
 
-/** Hash UTF-8 text using SHA-256 (default), SHA-384, or SHA-512. */
+/**
+ * Hash UTF-8 text using SHA-256 (default), SHA-384, or SHA-512.
+ * @param {string} text
+ * @param {string} [algorithm]
+ */
 export function hash(text, algorithm = "sha256") {
   const algo = algorithm.toLowerCase();
   if (!HASH_ALGOS.has(algo)) {

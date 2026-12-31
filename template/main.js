@@ -1,4 +1,4 @@
-const button = document.querySelector("button");
+const button = /** @type {HTMLButtonElement} */ (document.querySelector("button"));
 let clicks = 0;
 
 button.addEventListener("click", () => {

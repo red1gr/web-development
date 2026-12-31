@@ -1,9 +1,14 @@
-export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+export const sleep = (/** @type {number} */ ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Run `fn` once calls have stopped for `wait` ms. */
+/**
+ * Run `fn` once calls have stopped for `wait` ms.
+ * @param {(...args: any[]) => unknown} fn
+ * @param {number} wait
+ */
 export function debounce(fn, wait) {
+  /** @type {ReturnType<typeof setTimeout>} */
   let timer;
-  const debounced = (...args) => {
+  const debounced = (/** @type {any[]} */ ...args) => {
     clearTimeout(timer);
     timer = setTimeout(() => fn(...args), wait);
   };
@@ -11,10 +16,14 @@ export function debounce(fn, wait) {
   return debounced;
 }
 
-/** Run `fn` at most once every `wait` ms, on the leading edge. */
+/**
+ * Run `fn` at most once every `wait` ms, on the leading edge.
+ * @param {(...args: any[]) => unknown} fn
+ * @param {number} wait
+ */
 export function throttle(fn, wait) {
   let last = -Infinity;
-  return (...args) => {
+  return (/** @type {any[]} */ ...args) => {
     const now = Date.now();
     if (now - last < wait) return;
     last = now;
@@ -23,8 +32,10 @@ export function throttle(fn, wait) {
 }
 
 /**
- * Retry an async function with exponential backoff.
- * Honors `signal` to cancel pending retries immediately.
+ * Retry an async function with exponential backoff. Honors `signal` to cancel pending retries immediately.
+ * @template T
+ * @param {(attempt: number) => Promise<T>} fn
+ * @param {import("./index.js").RetryOptions} [options]
  */
 export async function retry(fn, options = {}) {
   const { retries = 2, backoff = 200, shouldRetry = () => true, signal } = options;

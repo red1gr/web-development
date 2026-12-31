@@ -35,10 +35,19 @@ const [command, ...args] = rawArgs.filter((arg) => arg !== "--json" && arg !== "
 const asJson = flags.has("--json");
 const spa = flags.has("--spa");
 
+/**
+ * @param {number} count
+ */
 function need(count) {
   if (args.length < count) throw new Error(`Missing arguments\n\n${HELP}`);
 }
 
+/**
+ * @param {string} value
+ * @param {string} name
+ * @param {number} min
+ * @param {number} max
+ */
 function parseInteger(value, name, min, max) {
   const num = Number(value);
   if (!Number.isInteger(num) || num < min || num > max) {
@@ -47,6 +56,9 @@ function parseInteger(value, name, min, max) {
   return num;
 }
 
+/**
+ * @type {Record<string, () => void | Promise<void>>}
+ */
 const commands = {
   async new() {
     need(1);
@@ -68,6 +80,9 @@ const commands = {
       console.log(JSON.stringify({ ...result, ratio: Number(result.ratio.toFixed(2)) }, null, 2));
       return;
     }
+    /**
+     * @param {boolean} pass
+     */
     const status = (pass) => (pass ? "pass" : "fail");
     console.log(`${result.ratio.toFixed(2)}:1`);
     console.log(`  Normal text: AA ${status(result.aa)}  AAA ${status(result.aaa)}`);
@@ -110,6 +125,6 @@ try {
     throw new Error(`Unknown command: ${command}\n\n${HELP}`);
   }
 } catch (error) {
-  console.error(error.message);
+  console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
 }

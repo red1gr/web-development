@@ -14,7 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - JWT issued, valid-from and expiry times in the playground.
 - Tests that keep the playground logic in step with the CLI.
-
+- Browser tests, linting and type checking in CI.
+- A workflow that publishes a GitHub release from a version tag.
 - Favicon, social meta tags and security headers for the playground.
 - Node.js 24 in the CI matrix.
 

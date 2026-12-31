@@ -3,6 +3,7 @@ import { readFile, realpath, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, sep } from "node:path";
 
+/** @type {Record<string, string>} */
 const TYPES = {
   ".avif": "image/avif",
   ".css": "text/css; charset=utf-8",
@@ -26,10 +27,18 @@ const TYPES = {
 
 const RELOAD = `<script>new EventSource("/__reload").onmessage = () => location.reload();</script>`;
 
+/**
+ * @param {string} html
+ */
 function injectReload(html) {
   return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${RELOAD}</body>`) : html + RELOAD;
 }
 
+/**
+ * @param {string} root
+ * @param {string} url
+ * @returns {Promise<{ file: string, redirect?: undefined } | { redirect: string, file?: undefined } | null>}
+ */
 async function resolveFile(root, url) {
   const { pathname, search } = new URL(url, "http://localhost");
   const path = decodeURIComponent(pathname);
@@ -46,15 +55,19 @@ async function resolveFile(root, url) {
   return file.startsWith(root + sep) ? { file } : null;
 }
 
-/** Serve `directory` on localhost and reload open pages when a file changes. */
+/**
+ * Serve `directory` on localhost and reload open pages when a file changes.
+ * @param {string} directory
+ * @param {{ port?: number, spa?: boolean }} [options]
+ */
 export async function startServer(directory, { port = 3000, spa = false } = {}) {
   const root = await realpath(directory);
   const clients = new Set();
 
   const server = createServer(async (request, response) => {
-    const { port: bound } = server.address();
+    const { port: bound } = /** @type {import("node:net").AddressInfo} */ (server.address());
     // Rejecting other Host values blocks DNS rebinding from web pages.
-    if (![`localhost:${bound}`, `127.0.0.1:${bound}`].includes(request.headers.host)) {
+    if (![`localhost:${bound}`, `127.0.0.1:${bound}`].includes(request.headers.host ?? "")) {
       return response.writeHead(403).end("Forbidden");
     }
     if (request.url === "/__reload") {
@@ -64,12 +77,14 @@ export async function startServer(directory, { port = 3000, spa = false } = {}) 
       return request.on("close", () => clients.delete(response));
     }
     try {
-      const resolved = await resolveFile(root, request.url);
+      const resolved = await resolveFile(root, request.url ?? "/");
       if (!resolved) throw new Error("outside root");
-      const { file, redirect } = resolved;
-      if (redirect) return response.writeHead(301, { location: redirect }).end();
-      let body = await readFile(file);
-      if (extname(file) === ".html") body = injectReload(body.toString());
+      if (resolved.redirect !== undefined) {
+        return response.writeHead(301, { location: resolved.redirect }).end();
+      }
+      const { file } = resolved;
+      const raw = await readFile(file);
+      const body = extname(file) === ".html" ? injectReload(raw.toString()) : raw;
       response.writeHead(200, {
         "content-type": TYPES[extname(file)] ?? "application/octet-stream",
         "cache-control": "no-store",
@@ -79,7 +94,7 @@ export async function startServer(directory, { port = 3000, spa = false } = {}) 
     } catch {
       const pathname = (() => {
         try {
-          return new URL(request.url, "http://localhost").pathname;
+          return new URL(request.url ?? "/", "http://localhost").pathname;
         } catch {
           return "";
         }
@@ -106,9 +121,10 @@ export async function startServer(directory, { port = 3000, spa = false } = {}) 
 
   await new Promise((resolve, reject) => {
     server.once("error", reject);
-    server.listen(port, "127.0.0.1", resolve);
+    server.listen(port, "127.0.0.1", () => resolve(undefined));
   });
 
+  /** @type {ReturnType<typeof setTimeout>} */
   let timer;
   const watcher = watch(root, { recursive: true }, (_event, filename) => {
     // Dotfiles and dependencies (.git, node_modules) should not trigger reloads.
@@ -124,13 +140,13 @@ export async function startServer(directory, { port = 3000, spa = false } = {}) 
   watcher.on("error", (error) => console.error(`Live reload stopped: ${error.message}`));
 
   return {
-    url: `http://localhost:${server.address().port}`,
+    url: `http://localhost:${/** @type {import("node:net").AddressInfo} */ (server.address()).port}`,
     close() {
       clearTimeout(timer);
       watcher.close();
       clients.forEach((client) => client.end());
       server.closeAllConnections();
-      return new Promise((resolve) => server.close(resolve));
+      return new Promise((resolve) => server.close(() => resolve(undefined)));
     },
   };
 }

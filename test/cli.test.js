@@ -11,11 +11,12 @@ const { version } = JSON.parse(
   await readFile(new URL("../package.json", import.meta.url), "utf8"),
 );
 
-async function cli(...args) {
+async function cli(/** @type {string[]} */ ...args) {
   try {
     const { stdout, stderr } = await run(process.execPath, [bin, ...args]);
     return { code: 0, stdout: stdout.trim(), stderr: stderr.trim() };
-  } catch (error) {
+  } catch (caught) {
+    const error = /** @type {{ code?: number, stdout?: string, stderr?: string }} */ (caught);
     return {
       code: error.code ?? 1,
       stdout: (error.stdout ?? "").trim(),
@@ -48,7 +49,7 @@ test("cli tools and validation", async () => {
   assert.equal(id.code, 0);
   assert.match(id.stdout, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
 
-  const part = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const part = (/** @type {unknown} */ value) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const jwt = await cli("jwt", `${part({ alg: "none" })}.${part({ sub: "42" })}.`);
   assert.equal(jwt.code, 0);
   assert.equal(JSON.parse(jwt.stdout).payload.sub, "42");

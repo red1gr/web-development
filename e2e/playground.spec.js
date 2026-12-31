@@ -1,0 +1,61 @@
+import { expect, test } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  /** @type {string[]} */
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/");
+  expect(errors).toEqual([]);
+});
+
+test("contrast: grades the colors, swaps them and flags bad input", async ({ page }) => {
+  await expect(page.locator("#contrast-ratio")).toHaveText("17.76:1");
+  await page.getByRole("button", { name: "Swap colors" }).click();
+  await expect(page.locator("#fg-hex")).toHaveValue("#ffffff");
+  await page.locator("#fg-hex").fill("#777");
+  await page.locator("#bg-hex").fill("#fff");
+  await expect(page.locator("#contrast-grades li").first()).toContainText("Fail");
+  await page.locator("#fg-hex").fill("zz");
+  await expect(page.locator("#contrast-ratio")).toHaveText("Enter a hex color");
+});
+
+test("navigation: each tool has its own URL and Back works", async ({ page }) => {
+  await page.getByRole("link", { name: /Slug/ }).click();
+  await expect(page).toHaveURL(/#slug$/);
+  await expect(page.getByRole("heading", { name: "URL slug" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Color contrast" })).toBeHidden();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Color contrast" })).toBeVisible();
+});
+
+test("slug: updates while typing and copies", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/#slug");
+  await page.getByLabel("Title or phrase").fill("Hello World");
+  await page.getByRole("button", { name: "Copy slug" }).click();
+  await expect(page.getByRole("button", { name: "Copy slug" })).toHaveText("Copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("hello-world");
+});
+
+test("hash, secrets and JWT produce results", async ({ page }) => {
+  await page.goto("/#hash");
+  await expect(page.locator("#hash-output")).toHaveText(/^79941e86[0-9a-f]{56}$/);
+
+  await page.goto("/#random");
+  await page.getByLabel("Secret length in bytes").fill("16");
+  await page.getByRole("button", { name: "Generate secret" }).click();
+  await expect(page.locator("#secret-output")).toHaveText(/^[\w-]{22}$/);
+  await expect(page.locator("#uuid-output")).toHaveText(/^[0-9a-f-]{36}$/);
+
+  await page.goto("/#jwt");
+  await page.getByLabel("Token").fill("eyJhbGciOiJub25lIn0.eyJleHAiOjYwfQ.");
+  await expect(page.locator("#jwt-claims")).toContainText("(expired)");
+});
+
+test("layout: no horizontal scrolling on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 700 });
+  for (const tool of ["contrast", "slug", "hash", "random", "jwt"]) {
+    await page.goto(`/#${tool}`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});

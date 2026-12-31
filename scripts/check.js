@@ -7,6 +7,10 @@ const run = promisify(execFile);
 const ROOTS = ["bin", "scripts", "site", "src", "template", "test"];
 const JS_EXTS = new Set([".js", ".mjs"]);
 
+/**
+ * @param {string} dir
+ * @returns {Promise<string[]>}
+ */
 async function collect(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   const files = [];
@@ -26,7 +30,7 @@ for (const file of files) {
     await run(process.execPath, ["--check", file]);
   } catch (error) {
     failed = true;
-    console.error(`Syntax check failed: ${file}\n${error.stderr || error.message}`);
+    console.error(`Syntax check failed: ${file}\n${/** @type {{ stderr?: string }} */ (error).stderr || error}`);
   }
 }
 

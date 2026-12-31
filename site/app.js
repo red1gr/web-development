@@ -1,14 +1,15 @@
 import { contrastRatio, decodeJwt, describeClaims, parseHex, slugify } from "./core.js";
 
-const $ = (id) => document.getElementById(id);
+// Every id used here exists in index.html; the browser tests cover each one.
+const $ = (/** @type {string} */ id) => /** @type {HTMLInputElement} */ (document.getElementById(id));
 
 // One tool at a time, chosen by the URL hash so each tool can be linked.
-const panels = [...document.querySelectorAll(".panel")];
+const panels = /** @type {HTMLElement[]} */ ([...document.querySelectorAll(".panel")]);
 
 function showTool() {
   const active = panels.find((panel) => `#${panel.id}` === location.hash) ?? panels[0];
   for (const panel of panels) panel.hidden = panel !== active;
-  for (const link of document.querySelectorAll(".tools a")) {
+  for (const link of /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll(".tools a"))) {
     if (link.hash === `#${active.id}`) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
@@ -16,6 +17,7 @@ function showTool() {
 
 addEventListener("hashchange", showTool);
 
+/** @type {[string, number][]} */
 const GRADES = [
   ["Normal text, AA", 4.5],
   ["Normal text, AAA", 7],
@@ -56,8 +58,8 @@ function updateContrast() {
 }
 
 for (const side of ["fg", "bg"]) {
-  $(`${side}-picker`).addEventListener("input", (event) => {
-    $(`${side}-hex`).value = event.target.value;
+  $(`${side}-picker`).addEventListener("input", () => {
+    $(`${side}-hex`).value = $(`${side}-picker`).value;
     updateContrast();
   });
   $(`${side}-hex`).addEventListener("input", updateContrast);
@@ -109,7 +111,7 @@ function updateJwt() {
       output = JSON.stringify(decoded, null, 2);
       claims = describeClaims(decoded.payload).join("\n");
     } catch (error) {
-      output = error.message;
+      output = /** @type {Error} */ (error).message;
     }
   }
   $("jwt-output").textContent = output;
@@ -117,10 +119,11 @@ function updateJwt() {
 }
 $("jwt-input").addEventListener("input", updateJwt);
 
-for (const button of document.querySelectorAll("[data-copy]")) {
+for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll("[data-copy]"))) {
+  /** @type {ReturnType<typeof setTimeout>} */
   let timer;
   button.addEventListener("click", async () => {
-    const text = $(button.dataset.copy).textContent;
+    const text = $(button.dataset.copy ?? "").textContent;
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);

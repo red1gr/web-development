@@ -1,5 +1,8 @@
 // Pure logic for the playground. Mirrors src/tools; test/site.test.js keeps them in step.
 
+/**
+ * @param {string} hex
+ */
 export function parseHex(hex) {
   const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
   if (!match) return null;
@@ -7,6 +10,9 @@ export function parseHex(hex) {
   return `#${digits.toLowerCase()}`;
 }
 
+/**
+ * @param {string} hex
+ */
 function luminance(hex) {
   const [r, g, b] = [1, 3, 5]
     .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -14,12 +20,19 @@ function luminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** Contrast ratio of two colors already normalized by parseHex. */
+/**
+ * Contrast ratio of two colors already normalized by parseHex.
+ * @param {string} foreground
+ * @param {string} background
+ */
 export function contrastRatio(foreground, background) {
   const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
   return (light + 0.05) / (dark + 0.05);
 }
 
+/**
+ * @param {string} value
+ */
 export function slugify(value) {
   // Strip accents from Latin letters only: in other scripts the marks carry meaning.
   return value
@@ -31,6 +44,9 @@ export function slugify(value) {
     .replace(/^-+|-+$/g, "");
 }
 
+/**
+ * @param {string} part
+ */
 function decodeSegment(part) {
   const base64 = part.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(part.length / 4) * 4, "=");
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
@@ -39,6 +55,9 @@ function decodeSegment(part) {
   return value;
 }
 
+/**
+ * @param {string} token
+ */
 export function decodeJwt(token) {
   const parts = token.split(".");
   if (parts.length !== 3) throw new Error("A JWT has three parts separated by dots.");
@@ -49,7 +68,11 @@ export function decodeJwt(token) {
   }
 }
 
-/** Human-readable lines for the standard time claims (seconds since 1970). */
+/**
+ * Human-readable lines for the standard time claims (seconds since 1970).
+ * @param {Record<string, unknown>} payload
+ * @param {number} [now]
+ */
 export function describeClaims(payload, now = Date.now()) {
   const labels = { iat: "Issued", nbf: "Valid from", exp: "Expires" };
   return Object.entries(labels).flatMap(([claim, label]) => {
