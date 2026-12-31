@@ -2,10 +2,13 @@ import {
   base64Decode,
   base64Encode,
   contrastRatio,
+  convertCase,
+  convertColor,
   convertTime,
   decodeJwt,
   describeClaims,
   formatJson,
+  inspectUrl,
   parseHex,
   slugify,
 } from "./core.js";
@@ -173,6 +176,37 @@ function useNow() {
 $("time-input").addEventListener("input", updateTime);
 $("time-now").addEventListener("click", useNow);
 
+/**
+ * Fill one row per converted value, or explain why there is nothing to show.
+ * @param {string} name
+ * @param {(value: string) => Record<string, string>} convert
+ */
+function renderRows(name, convert) {
+  /** @type {Record<string, string>} */
+  let values = {};
+  let message = "";
+  try {
+    values = convert($(`${name}-input`).value);
+  } catch (error) {
+    message = /** @type {Error} */ (error).message;
+  }
+  $(`${name}-error`).textContent = message;
+  for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (
+    document.querySelectorAll(`#${name} [data-copy]`)
+  )) {
+    const id = button.dataset.copy ?? "";
+    $(id).textContent = values[id.slice(name.length + 1)] ?? "";
+    button.disabled = message !== "";
+  }
+}
+
+const updateColor = () => renderRows("color", convertColor);
+const updateCase = () => renderRows("case", convertCase);
+const updateUrl = () => render("url", () => JSON.stringify(inspectUrl($("url-input").value), null, 2));
+$("color-input").addEventListener("input", updateColor);
+$("case-input").addEventListener("input", updateCase);
+$("url-input").addEventListener("input", updateUrl);
+
 for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll("[data-copy]"))) {
   /** @type {ReturnType<typeof setTimeout>} */
   let timer;
@@ -200,3 +234,6 @@ generateUuid();
 updateBase64();
 updateJson();
 useNow();
+updateColor();
+updateCase();
+updateUrl();

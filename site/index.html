@@ -25,14 +25,29 @@
           <p class="tagline">Everyday web tools that run in your browser. Nothing you type is uploaded.</p>
         </div>
         <nav class="tools" aria-label="Tools">
-          <a href="#contrast">Contrast <small>Check two colors</small></a>
-          <a href="#slug">Slug <small>Title to URL</small></a>
-          <a href="#hash">Hash <small>SHA-2 digest</small></a>
-          <a href="#random">Secrets <small>Keys and UUIDs</small></a>
-          <a href="#jwt">JWT <small>Read a token</small></a>
-          <a href="#base64">Base64 <small>Encode, decode</small></a>
-          <a href="#json">JSON <small>Format and check</small></a>
-          <a href="#time">Time <small>Timestamps</small></a>
+          <div class="group" role="group" aria-label="Design">
+            <p aria-hidden="true">Design</p>
+            <a href="#contrast">Contrast</a>
+            <a href="#color">Color</a>
+          </div>
+          <div class="group" role="group" aria-label="Text">
+            <p aria-hidden="true">Text</p>
+            <a href="#slug">Slug</a>
+            <a href="#case">Case</a>
+            <a href="#url">URL</a>
+          </div>
+          <div class="group" role="group" aria-label="Data">
+            <p aria-hidden="true">Data</p>
+            <a href="#json">JSON</a>
+            <a href="#base64">Base64</a>
+            <a href="#time">Time</a>
+          </div>
+          <div class="group" role="group" aria-label="Security">
+            <p aria-hidden="true">Security</p>
+            <a href="#hash">Hash</a>
+            <a href="#random">Secrets</a>
+            <a href="#jwt">JWT</a>
+          </div>
         </nav>
         <a class="repo" href="https://github.com/red1gr/web-development">Source and CLI on GitHub</a>
       </header>
@@ -168,6 +183,73 @@
           <div class="result">
             <code id="time-output" aria-live="polite"></code>
             <button class="button" type="button" data-copy="time-output" aria-label="Copy converted time">Copy</button>
+          </div>
+        </section>
+
+        <section class="panel" id="color" aria-labelledby="color-title">
+          <h1 id="color-title">Color converter</h1>
+          <label class="field">Hex or rgb() value
+            <input id="color-input" type="text" value="#2234c4" spellcheck="false" autocomplete="off" />
+          </label>
+          <p id="color-error" class="error" aria-live="polite"></p>
+          <div class="result">
+            <span class="key">Hex</span>
+            <code id="color-hex"></code>
+            <button class="button" type="button" data-copy="color-hex" aria-label="Copy Hex">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">RGB</span>
+            <code id="color-rgb"></code>
+            <button class="button" type="button" data-copy="color-rgb" aria-label="Copy RGB">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">HSL</span>
+            <code id="color-hsl"></code>
+            <button class="button" type="button" data-copy="color-hsl" aria-label="Copy HSL">Copy</button>
+          </div>
+        </section>
+
+        <section class="panel" id="case" aria-labelledby="case-title">
+          <h1 id="case-title">Naming case</h1>
+          <label class="field">Name or phrase
+            <input id="case-input" type="text" value="user profile settings" spellcheck="false" autocomplete="off" />
+          </label>
+          <p id="case-error" class="error" aria-live="polite"></p>
+          <div class="result">
+            <span class="key">camelCase</span>
+            <code id="case-camel"></code>
+            <button class="button" type="button" data-copy="case-camel" aria-label="Copy camelCase">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">PascalCase</span>
+            <code id="case-pascal"></code>
+            <button class="button" type="button" data-copy="case-pascal" aria-label="Copy PascalCase">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">snake_case</span>
+            <code id="case-snake"></code>
+            <button class="button" type="button" data-copy="case-snake" aria-label="Copy snake_case">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">kebab-case</span>
+            <code id="case-kebab"></code>
+            <button class="button" type="button" data-copy="case-kebab" aria-label="Copy kebab-case">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">CONSTANT_CASE</span>
+            <code id="case-constant"></code>
+            <button class="button" type="button" data-copy="case-constant" aria-label="Copy CONSTANT_CASE">Copy</button>
+          </div>
+        </section>
+
+        <section class="panel" id="url" aria-labelledby="url-title">
+          <h1 id="url-title">URL inspector</h1>
+          <label class="field">Full URL
+            <input id="url-input" type="text" value="https://example.com:8080/docs?page=2&amp;tag=web#intro" spellcheck="false" autocomplete="off" />
+          </label>
+          <div class="result">
+            <code id="url-output" aria-live="polite"></code>
+            <button class="button" type="button" data-copy="url-output" aria-label="Copy URL parts">Copy</button>
           </div>
         </section>
       </main>

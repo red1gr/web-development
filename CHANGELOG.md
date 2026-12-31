@@ -9,6 +9,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Base64, JSON formatter and timestamp converter, as `webkit base64`, `webkit json`, `webkit time` and in the playground.
+- Color converter, naming-case converter and URL inspector, as `webkit color`, `webkit case`, `webkit url` and in the playground.
+
+### Changed
+
+- The playground sidebar groups tools into Design, Text, Data and Security.
 
 ## [0.4.0] - 2026-12-30
 

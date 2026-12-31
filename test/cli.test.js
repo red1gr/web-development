@@ -44,6 +44,13 @@ test("cli converters", async () => {
   assert.match((await cli("time")).stdout, /seconds:/);
 });
 
+test("cli inspectors", async () => {
+  assert.match((await cli("color", "#fff")).stdout, /rgb\(255 255 255\)/);
+  assert.equal(JSON.parse((await cli("case", "hello", "world", "--json")).stdout).snake, "hello_world");
+  assert.equal(JSON.parse((await cli("url", "https://example.com/a")).stdout).path, "/a");
+  assert.equal((await cli("url", "nope")).code, 1);
+});
+
 test("cli tools and validation", async () => {
   const slug = await cli("slug", "Hello", "Web", "Dev!");
   assert.equal(slug.code, 0);

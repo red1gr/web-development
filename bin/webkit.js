@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { contrast } from "../src/tools/color.js";
 import { base64Decode, base64Encode, convertTime, formatJson } from "../src/tools/convert.js";
 import { scaffold } from "../src/tools/scaffold.js";
+import { convertCase, convertColor, inspectUrl } from "../src/tools/inspect.js";
 import { startServer } from "../src/tools/server.js";
 import { decodeJwt, hash, secret, slugify, uuid } from "../src/tools/text.js";
 
@@ -27,6 +28,9 @@ Commands:
                              convert text to or from Base64
   json <text>                validate and pretty-print JSON
   time [value]               convert a Unix timestamp or ISO date (default: now)
+  color <value>              convert a hex or rgb() color to hex, rgb and hsl
+  case <words...>            camel, Pascal, snake, kebab and CONSTANT case
+  url <url>                  split a URL into its parts
 
 Options:
   --json                     output structured JSON (where supported)
@@ -39,6 +43,12 @@ const flags = new Set(rawArgs.filter((arg) => arg === "--json" || arg === "--spa
 const [command, ...args] = rawArgs.filter((arg) => arg !== "--json" && arg !== "--spa");
 const asJson = flags.has("--json");
 const spa = flags.has("--spa");
+
+/** @param {Record<string, string>} result */
+function print(result) {
+  if (asJson) console.log(JSON.stringify(result));
+  else for (const [name, value] of Object.entries(result)) console.log(`${name.padEnd(9)} ${value}`);
+}
 
 /**
  * @param {number} count
@@ -127,6 +137,18 @@ const commands = {
   json() {
     need(1);
     console.log(formatJson(args[0]));
+  },
+  color() {
+    need(1);
+    print(convertColor(args.join(" ")));
+  },
+  case() {
+    need(1);
+    print(convertCase(args.join(" ")));
+  },
+  url() {
+    need(1);
+    console.log(JSON.stringify(inspectUrl(args[0]), null, 2));
   },
   time() {
     const result = convertTime(args[0] ?? String(Date.now()));

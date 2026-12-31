@@ -77,9 +77,23 @@ test("opening a tool keeps the header in view", async ({ page }) => {
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
+test("color, case and URL tools convert and report bad input", async ({ page }) => {
+  await page.goto("/#color");
+  await expect(page.locator("#color-hsl")).toHaveText("hsl(233 70% 45%)");
+  await page.locator("#color-input").fill("nope");
+  await expect(page.locator("#color-error")).toContainText("Use a color");
+  await expect(page.getByRole("button", { name: "Copy HSL" })).toBeDisabled();
+
+  await page.goto("/#case");
+  await expect(page.locator("#case-camel")).toHaveText("userProfileSettings");
+
+  await page.goto("/#url");
+  await expect(page.locator("#url-output")).toContainText('"port": "8080"');
+});
+
 test("layout: no horizontal scrolling on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 });
-  for (const tool of ["contrast", "slug", "hash", "random", "jwt", "base64", "json", "time"]) {
+  for (const tool of ["contrast", "slug", "hash", "random", "jwt", "base64", "json", "time", "color", "case", "url"]) {
     await page.goto(`/#${tool}`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
