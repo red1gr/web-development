@@ -2,10 +2,13 @@ import {
   base64Decode,
   base64Encode,
   contrastRatio,
+  convertChmod,
   convertCase,
   convertColor,
   convertNumber,
   convertTime,
+  convertUnits,
+  countText,
   decodeJwt,
   describeClaims,
   escapeHtml,
@@ -229,6 +232,13 @@ $("entities-mode").addEventListener("change", updateEntities);
 const updateNumber = () => renderRows("number", convertNumber);
 $("number-input").addEventListener("input", updateNumber);
 
+const updateUnits = () => renderRows("units", convertUnits);
+const updateCount = () => renderRows("count", countText);
+const updateChmod = () => renderRows("chmod", convertChmod);
+$("units-input").addEventListener("input", updateUnits);
+$("count-input").addEventListener("input", updateCount);
+$("chmod-input").addEventListener("input", updateChmod);
+
 for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll("[data-copy]"))) {
   /** @type {ReturnType<typeof setTimeout>} */
   let timer;
@@ -262,3 +272,6 @@ updateUrl();
 updateClamp();
 updateEntities();
 updateNumber();
+updateUnits();
+updateCount();
+updateChmod();

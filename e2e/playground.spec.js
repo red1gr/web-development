@@ -104,9 +104,18 @@ test("fluid type, entities and number bases", async ({ page }) => {
   await expect(page.locator("#number-hex")).toHaveText("0xff");
 });
 
+test("units, text counter and permissions", async ({ page }) => {
+  await page.goto("/#units");
+  await expect(page.locator("#units-rem")).toHaveText("1.5rem");
+  await page.goto("/#count");
+  await expect(page.locator("#count-words")).toHaveText("6");
+  await page.goto("/#chmod");
+  await expect(page.locator("#chmod-symbolic")).toHaveText("rwxr-xr-x");
+});
+
 test("layout: no horizontal scrolling on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 });
-  for (const tool of ["contrast", "slug", "hash", "random", "jwt", "base64", "json", "time", "color", "case", "url", "clamp", "entities", "number"]) {
+  for (const tool of ["contrast", "slug", "hash", "random", "jwt", "base64", "json", "time", "color", "case", "url", "clamp", "entities", "number", "units", "count", "chmod"]) {
     await page.goto(`/#${tool}`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }

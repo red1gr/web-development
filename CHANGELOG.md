@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Base64, JSON formatter and timestamp converter, as `webkit base64`, `webkit json`, `webkit time` and in the playground.
 - Color converter, naming-case converter and URL inspector, as `webkit color`, `webkit case`, `webkit url` and in the playground.
 - Fluid type generator, HTML entity converter and number base converter, as `webkit clamp`, `webkit escape`, `webkit unescape`, `webkit number` and in the playground.
+- CSS unit converter, text counter and file permission calculator, as `webkit units`, `webkit count`, `webkit chmod` and in the playground.
 
 ### Changed
 

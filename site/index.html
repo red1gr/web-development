@@ -30,6 +30,7 @@
             <a href="#contrast">Contrast</a>
             <a href="#color">Color</a>
             <a href="#clamp">Fluid type</a>
+            <a href="#units">Units</a>
           </div>
           <div class="group" role="group" aria-label="Text">
             <p aria-hidden="true">Text</p>
@@ -37,6 +38,7 @@
             <a href="#case">Case</a>
             <a href="#url">URL</a>
             <a href="#entities">Entities</a>
+            <a href="#count">Counter</a>
           </div>
           <div class="group" role="group" aria-label="Data">
             <p aria-hidden="true">Data</p>
@@ -44,6 +46,7 @@
             <a href="#base64">Base64</a>
             <a href="#time">Time</a>
             <a href="#number">Numbers</a>
+            <a href="#chmod">Chmod</a>
           </div>
           <div class="group" role="group" aria-label="Security">
             <p aria-hidden="true">Security</p>
@@ -323,6 +326,85 @@
             <span class="key">Binary</span>
             <code id="number-binary"></code>
             <button class="button" type="button" data-copy="number-binary" aria-label="Copy Binary">Copy</button>
+          </div>
+        </section>
+
+        <section class="panel" id="units" aria-labelledby="units-title">
+          <h1 id="units-title">CSS units</h1>
+          <label class="field">Length (16px root size)
+            <input id="units-input" type="text" value="24px" spellcheck="false" autocomplete="off" />
+          </label>
+          <p id="units-error" class="error" aria-live="polite"></p>
+          <div class="result">
+            <span class="key">Pixels</span>
+            <code id="units-px"></code>
+            <button class="button" type="button" data-copy="units-px" aria-label="Copy Pixels">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">Rem</span>
+            <code id="units-rem"></code>
+            <button class="button" type="button" data-copy="units-rem" aria-label="Copy Rem">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">Points</span>
+            <code id="units-pt"></code>
+            <button class="button" type="button" data-copy="units-pt" aria-label="Copy Points">Copy</button>
+          </div>
+        </section>
+
+        <section class="panel" id="count" aria-labelledby="count-title">
+          <h1 id="count-title">Text counter</h1>
+          <label class="field">Text to count
+            <textarea id="count-input" rows="6">Write or paste your text here.</textarea>
+          </label>
+          <p id="count-error" class="error" aria-live="polite"></p>
+          <div class="result">
+            <span class="key">Characters</span>
+            <code id="count-characters"></code>
+            <button class="button" type="button" data-copy="count-characters" aria-label="Copy Characters">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">Words</span>
+            <code id="count-words"></code>
+            <button class="button" type="button" data-copy="count-words" aria-label="Copy Words">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">Lines</span>
+            <code id="count-lines"></code>
+            <button class="button" type="button" data-copy="count-lines" aria-label="Copy Lines">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">UTF-8 bytes</span>
+            <code id="count-bytes"></code>
+            <button class="button" type="button" data-copy="count-bytes" aria-label="Copy UTF-8 bytes">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">Minutes to read</span>
+            <code id="count-minutes"></code>
+            <button class="button" type="button" data-copy="count-minutes" aria-label="Copy Minutes to read">Copy</button>
+          </div>
+        </section>
+
+        <section class="panel" id="chmod" aria-labelledby="chmod-title">
+          <h1 id="chmod-title">File permissions</h1>
+          <label class="field">Mode
+            <input id="chmod-input" type="text" value="755" spellcheck="false" autocomplete="off" />
+          </label>
+          <p id="chmod-error" class="error" aria-live="polite"></p>
+          <div class="result">
+            <span class="key">Octal</span>
+            <code id="chmod-octal"></code>
+            <button class="button" type="button" data-copy="chmod-octal" aria-label="Copy Octal">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">Symbolic</span>
+            <code id="chmod-symbolic"></code>
+            <button class="button" type="button" data-copy="chmod-symbolic" aria-label="Copy Symbolic">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">Command</span>
+            <code id="chmod-command"></code>
+            <button class="button" type="button" data-copy="chmod-command" aria-label="Copy Command">Copy</button>
           </div>
         </section>
       </main>

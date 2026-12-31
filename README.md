@@ -19,7 +19,7 @@ A zero-dependency toolkit for modern web development. Includes an interactive br
 - **Zero dependencies** — built exclusively on Node.js built-ins and standard Web APIs.
 - **Starter template** — semantic HTML, light/dark CSS using `light-dark()`, and an ES module entry point.
 - **Live-reload dev server** — Server-Sent Events reload with dotfile filtering, path traversal protection, and Host header validation.
-- **Everyday CLI tools** — WCAG contrast checker, URL slug generator, JWT decoder, secret generator, Base64 converter, JSON formatter, timestamp, color and naming-case converters, a URL inspector, fluid type generator, HTML entity converter, and number base converter.
+- **Everyday CLI tools** — WCAG contrast checker, URL slug generator, JWT decoder, secret generator, Base64 converter, JSON formatter, timestamp, color and naming-case converters, a URL inspector, fluid type generator, HTML entity converter, number base and CSS unit converters, text counter, and file permission calculator.
 - **Typed browser utilities** — copy-ready ES modules in `src/lib` accompanied by `index.d.ts` declarations.
 
 ## Quick Start
@@ -66,6 +66,9 @@ webkit serve my-site 8080
 | `webkit clamp <min> <max> [narrow] [wide]` | CSS `clamp()` for fluid sizes, in px |
 | `webkit escape <text>` / `unescape <text>` | Escape or decode HTML entities |
 | `webkit number <value>` | Show a number in decimal, hex, octal and binary |
+| `webkit units <length>` | Convert between px, rem and pt |
+| `webkit count <text>` | Count characters, words, lines and bytes |
+| `webkit chmod <mode>` | Convert file permissions, such as `755` or `rwxr-xr-x` |
 | `--json` | Emit structured JSON output (where supported) |
 | `--spa` | Serve `index.html` fallback for extensionless routes in `serve` |
 | `webkit -h, --help` | Show CLI usage and options |

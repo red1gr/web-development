@@ -5,6 +5,7 @@ import { base64Decode, base64Encode, convertTime, formatJson } from "../src/tool
 import { scaffold } from "../src/tools/scaffold.js";
 import { convertCase, convertColor, inspectUrl } from "../src/tools/inspect.js";
 import { convertNumber, escapeHtml, fluidSize, unescapeHtml } from "../src/tools/css.js";
+import { convertChmod, convertUnits, countText } from "../src/tools/misc.js";
 import { startServer } from "../src/tools/server.js";
 import { decodeJwt, hash, secret, slugify, uuid } from "../src/tools/text.js";
 
@@ -37,6 +38,9 @@ Commands:
   escape <text>              escape HTML special characters
   unescape <text>            decode HTML entities
   number <value>             show a number in decimal, hex, octal and binary
+  units <length>             convert between px, rem and pt
+  count <text>               count characters, words, lines and bytes
+  chmod <mode>               convert file permissions, such as 755 or rwxr-xr-x
 
 Options:
   --json                     output structured JSON (where supported)
@@ -171,6 +175,18 @@ const commands = {
   number() {
     need(1);
     print(convertNumber(args[0]));
+  },
+  units() {
+    need(1);
+    print(convertUnits(args.join(" ")));
+  },
+  count() {
+    need(1);
+    print(countText(args.join(" ")));
+  },
+  chmod() {
+    need(1);
+    print(convertChmod(args[0]));
   },
   url() {
     need(1);

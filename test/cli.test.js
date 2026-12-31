@@ -59,6 +59,13 @@ test("cli web helpers", async () => {
   assert.equal(JSON.parse((await cli("number", "255", "--json")).stdout).hex, "0xff");
 });
 
+test("cli units, count and chmod", async () => {
+  assert.match((await cli("units", "24px")).stdout, /1\.5rem/);
+  assert.equal(JSON.parse((await cli("count", "two words", "--json")).stdout).words, "2");
+  assert.match((await cli("chmod", "644")).stdout, /rw-r--r--/);
+  assert.equal((await cli("chmod", "999")).code, 1);
+});
+
 test("cli tools and validation", async () => {
   const slug = await cli("slug", "Hello", "Web", "Dev!");
   assert.equal(slug.code, 0);
