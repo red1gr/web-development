@@ -1,4 +1,14 @@
-import { contrastRatio, decodeJwt, describeClaims, parseHex, slugify } from "./core.js";
+import {
+  base64Decode,
+  base64Encode,
+  contrastRatio,
+  convertTime,
+  decodeJwt,
+  describeClaims,
+  formatJson,
+  parseHex,
+  slugify,
+} from "./core.js";
 
 // Every id used here exists in index.html; the browser tests cover each one.
 const $ = (/** @type {string} */ id) => /** @type {HTMLInputElement} */ (document.getElementById(id));
@@ -119,6 +129,50 @@ function updateJwt() {
 }
 $("jwt-input").addEventListener("input", updateJwt);
 
+/**
+ * Show a conversion, or why the input could not be converted. Errors are not copyable.
+ * @param {string} name
+ * @param {() => string} convert
+ */
+function render(name, convert) {
+  let text;
+  let failed = false;
+  try {
+    text = convert();
+  } catch (error) {
+    text = /** @type {Error} */ (error).message;
+    failed = true;
+  }
+  $(`${name}-output`).textContent = text;
+  /** @type {HTMLButtonElement} */ (document.querySelector(`[data-copy="${name}-output"]`)).disabled = failed;
+}
+
+function updateBase64() {
+  const convert = $("base64-mode").value === "decode" ? base64Decode : base64Encode;
+  render("base64", () => convert($("base64-input").value));
+}
+$("base64-input").addEventListener("input", updateBase64);
+$("base64-mode").addEventListener("change", updateBase64);
+
+function updateJson() {
+  render("json", () => formatJson($("json-input").value));
+}
+$("json-input").addEventListener("input", updateJson);
+
+function updateTime() {
+  render("time", () => {
+    const { seconds, milliseconds, iso } = convertTime($("time-input").value);
+    return `${iso}\nseconds: ${seconds}\nmilliseconds: ${milliseconds}`;
+  });
+}
+
+function useNow() {
+  $("time-input").value = String(Math.floor(Date.now() / 1000));
+  updateTime();
+}
+$("time-input").addEventListener("input", updateTime);
+$("time-now").addEventListener("click", useNow);
+
 for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll("[data-copy]"))) {
   /** @type {ReturnType<typeof setTimeout>} */
   let timer;
@@ -143,3 +197,6 @@ updateHash();
 updateJwt();
 generateSecret();
 generateUuid();
+updateBase64();
+updateJson();
+useNow();

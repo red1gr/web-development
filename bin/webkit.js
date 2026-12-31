@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { contrast } from "../src/tools/color.js";
+import { base64Decode, base64Encode, convertTime, formatJson } from "../src/tools/convert.js";
 import { scaffold } from "../src/tools/scaffold.js";
 import { startServer } from "../src/tools/server.js";
 import { decodeJwt, hash, secret, slugify, uuid } from "../src/tools/text.js";
@@ -22,6 +23,10 @@ Commands:
   secret [bytes]             generate a random secret (default: 32 bytes)
   uuid                       generate a random UUID v4
   hash <text> [algo]         hash text (sha256, sha384, or sha512)
+  base64 <encode|decode> <text>
+                             convert text to or from Base64
+  json <text>                validate and pretty-print JSON
+  time [value]               convert a Unix timestamp or ISO date (default: now)
 
 Options:
   --json                     output structured JSON (where supported)
@@ -111,6 +116,22 @@ const commands = {
     const algorithm = (args[1] ?? "sha256").toLowerCase();
     const digest = hash(args[0], algorithm);
     console.log(asJson ? JSON.stringify({ algorithm, digest }) : digest);
+  },
+  base64() {
+    need(2);
+    const [mode, text] = args;
+    if (mode !== "encode" && mode !== "decode") throw new Error("Use: webkit base64 <encode|decode> <text>");
+    const result = mode === "encode" ? base64Encode(text) : base64Decode(text);
+    console.log(asJson ? JSON.stringify({ result }) : result);
+  },
+  json() {
+    need(1);
+    console.log(formatJson(args[0]));
+  },
+  time() {
+    const result = convertTime(args[0] ?? String(Date.now()));
+    if (asJson) console.log(JSON.stringify(result));
+    else console.log(`${result.iso}\nseconds:      ${result.seconds}\nmilliseconds: ${result.milliseconds}`);
   },
 };
 

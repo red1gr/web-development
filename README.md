@@ -19,7 +19,7 @@ A zero-dependency toolkit for modern web development. Includes an interactive br
 - **Zero dependencies** — built exclusively on Node.js built-ins and standard Web APIs.
 - **Starter template** — semantic HTML, light/dark CSS using `light-dark()`, and an ES module entry point.
 - **Live-reload dev server** — Server-Sent Events reload with dotfile filtering, path traversal protection, and Host header validation.
-- **Everyday CLI tools** — WCAG contrast checker, URL slug generator, JWT decoder, and cryptographic secret generator.
+- **Everyday CLI tools** — WCAG contrast checker, URL slug generator, JWT decoder, secret generator, Base64 converter, JSON formatter, and timestamp converter.
 - **Typed browser utilities** — copy-ready ES modules in `src/lib` accompanied by `index.d.ts` declarations.
 
 ## Quick Start
@@ -57,6 +57,9 @@ webkit serve my-site 8080
 | `webkit secret [bytes]` | Generate a base64url random secret (`16`–`1024`, default `32`) |
 | `webkit uuid` | Generate a random UUID v4 |
 | `webkit hash <text> [algo]` | Hash UTF-8 text (`sha256`, `sha384`, or `sha512`) |
+| `webkit base64 <encode\|decode> <text>` | Convert UTF-8 text to or from Base64 |
+| `webkit json <text>` | Validate and pretty-print JSON |
+| `webkit time [value]` | Convert a Unix timestamp or ISO 8601 date (default: now) |
 | `--json` | Emit structured JSON output (where supported) |
 | `--spa` | Serve `index.html` fallback for extensionless routes in `serve` |
 | `webkit -h, --help` | Show CLI usage and options |

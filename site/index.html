@@ -30,6 +30,9 @@
           <a href="#hash">Hash <small>SHA-2 digest</small></a>
           <a href="#random">Secrets <small>Keys and UUIDs</small></a>
           <a href="#jwt">JWT <small>Read a token</small></a>
+          <a href="#base64">Base64 <small>Encode, decode</small></a>
+          <a href="#json">JSON <small>Format and check</small></a>
+          <a href="#time">Time <small>Timestamps</small></a>
         </nav>
         <a class="repo" href="https://github.com/red1gr/web-development">Source and CLI on GitHub</a>
       </header>
@@ -124,6 +127,48 @@
           </label>
           <p id="jwt-claims" class="claims" aria-live="polite"></p>
           <pre id="jwt-output" class="result"></pre>
+        </section>
+
+        <section class="panel" id="base64" aria-labelledby="base64-title">
+          <h1 id="base64-title">Base64</h1>
+          <label class="field short">Direction
+            <select id="base64-mode">
+              <option value="encode">Encode</option>
+              <option value="decode">Decode</option>
+            </select>
+          </label>
+          <label class="field">Input
+            <textarea id="base64-input" rows="4" spellcheck="false">Hello, world</textarea>
+          </label>
+          <div class="result">
+            <code id="base64-output" aria-live="polite"></code>
+            <button class="button" type="button" data-copy="base64-output" aria-label="Copy Base64 result">Copy</button>
+          </div>
+        </section>
+
+        <section class="panel" id="json" aria-labelledby="json-title">
+          <h1 id="json-title">JSON formatter</h1>
+          <label class="field">JSON
+            <textarea id="json-input" rows="7" spellcheck="false">{"name":"webkit","dependencies":0}</textarea>
+          </label>
+          <div class="result">
+            <code id="json-output" aria-live="polite"></code>
+            <button class="button" type="button" data-copy="json-output" aria-label="Copy formatted JSON">Copy</button>
+          </div>
+        </section>
+
+        <section class="panel" id="time" aria-labelledby="time-title">
+          <h1 id="time-title">Timestamp converter</h1>
+          <div class="controls">
+            <label class="field">Timestamp or ISO date
+              <input id="time-input" type="text" spellcheck="false" autocomplete="off" />
+            </label>
+            <button id="time-now" class="button primary" type="button">Use current time</button>
+          </div>
+          <div class="result">
+            <code id="time-output" aria-live="polite"></code>
+            <button class="button" type="button" data-copy="time-output" aria-label="Copy converted time">Copy</button>
+          </div>
         </section>
       </main>
     </div>

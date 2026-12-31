@@ -52,9 +52,34 @@ test("hash, secrets and JWT produce results", async ({ page }) => {
   await expect(page.locator("#jwt-claims")).toContainText("(expired)");
 });
 
+test("base64, JSON and time convert and report bad input", async ({ page }) => {
+  await page.goto("/#base64");
+  await expect(page.locator("#base64-output")).toHaveText("SGVsbG8sIHdvcmxk");
+  await page.getByLabel("Direction").selectOption("decode");
+  await page.getByLabel("Input").fill("!!!");
+  await expect(page.locator("#base64-output")).toHaveText("Invalid Base64");
+  await expect(page.getByRole("button", { name: "Copy Base64 result" })).toBeDisabled();
+
+  await page.goto("/#json");
+  await expect(page.locator("#json-output")).toContainText('"dependencies": 0');
+
+  await page.goto("/#time");
+  await page.getByLabel("Timestamp or ISO date").fill("0");
+  await expect(page.locator("#time-output")).toContainText("1970-01-01T00:00:00.000Z");
+});
+
+test("opening a tool keeps the header in view", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 500 });
+  await page.goto("/#json");
+  await page.reload();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await page.getByRole("link", { name: /Time/ }).click();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
 test("layout: no horizontal scrolling on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 });
-  for (const tool of ["contrast", "slug", "hash", "random", "jwt"]) {
+  for (const tool of ["contrast", "slug", "hash", "random", "jwt", "base64", "json", "time"]) {
     await page.goto(`/#${tool}`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }

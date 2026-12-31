@@ -35,6 +35,15 @@ test("cli help and version flags", async () => {
   assert.equal(ver.stdout, version);
 });
 
+test("cli converters", async () => {
+  assert.equal((await cli("base64", "encode", "Hello")).stdout, "SGVsbG8=");
+  assert.equal((await cli("base64", "decode", "SGVsbG8=")).stdout, "Hello");
+  assert.equal((await cli("base64", "flip", "x")).code, 1);
+  assert.deepEqual(JSON.parse((await cli("json", '{"a":1}')).stdout), { a: 1 });
+  assert.equal(JSON.parse((await cli("time", "0", "--json")).stdout).iso, "1970-01-01T00:00:00.000Z");
+  assert.match((await cli("time")).stdout, /seconds:/);
+});
+
 test("cli tools and validation", async () => {
   const slug = await cli("slug", "Hello", "Web", "Dev!");
   assert.equal(slug.code, 0);
