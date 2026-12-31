@@ -29,18 +29,21 @@
             <p aria-hidden="true">Design</p>
             <a href="#contrast">Contrast</a>
             <a href="#color">Color</a>
+            <a href="#clamp">Fluid type</a>
           </div>
           <div class="group" role="group" aria-label="Text">
             <p aria-hidden="true">Text</p>
             <a href="#slug">Slug</a>
             <a href="#case">Case</a>
             <a href="#url">URL</a>
+            <a href="#entities">Entities</a>
           </div>
           <div class="group" role="group" aria-label="Data">
             <p aria-hidden="true">Data</p>
             <a href="#json">JSON</a>
             <a href="#base64">Base64</a>
             <a href="#time">Time</a>
+            <a href="#number">Numbers</a>
           </div>
           <div class="group" role="group" aria-label="Security">
             <p aria-hidden="true">Security</p>
@@ -250,6 +253,76 @@
           <div class="result">
             <code id="url-output" aria-live="polite"></code>
             <button class="button" type="button" data-copy="url-output" aria-label="Copy URL parts">Copy</button>
+          </div>
+        </section>
+
+        <section class="panel" id="clamp" aria-labelledby="clamp-title">
+          <h1 id="clamp-title">Fluid type</h1>
+          <p class="hint">A CSS size that grows with the screen. All values are in pixels.</p>
+          <div class="controls">
+            <label class="field short">Smallest size
+              <input id="clamp-min" type="number" min="1" value="16" />
+            </label>
+            <label class="field short">Largest size
+              <input id="clamp-max" type="number" min="1" value="24" />
+            </label>
+          </div>
+          <div class="controls">
+            <label class="field short">Narrow screen width
+              <input id="clamp-narrow" type="number" min="1" value="320" />
+            </label>
+            <label class="field short">Wide screen width
+              <input id="clamp-wide" type="number" min="1" value="1280" />
+            </label>
+          </div>
+          <div class="result">
+            <code id="clamp-output"></code>
+            <button class="button" type="button" data-copy="clamp-output" aria-label="Copy CSS clamp value">Copy</button>
+          </div>
+        </section>
+
+        <section class="panel" id="entities" aria-labelledby="entities-title">
+          <h1 id="entities-title">HTML entities</h1>
+          <label class="field short">Action
+            <select id="entities-mode">
+              <option value="escape">Escape</option>
+              <option value="unescape">Unescape</option>
+            </select>
+          </label>
+          <label class="field">HTML or text
+            <textarea id="entities-input" rows="4" spellcheck="false">&lt;a href="/"&gt;Tom &amp; Jerry&lt;/a&gt;</textarea>
+          </label>
+          <div class="result">
+            <code id="entities-output"></code>
+            <button class="button" type="button" data-copy="entities-output" aria-label="Copy converted HTML">Copy</button>
+          </div>
+        </section>
+
+        <section class="panel" id="number" aria-labelledby="number-title">
+          <h1 id="number-title">Number bases</h1>
+          <label class="field">Whole number
+            <input id="number-input" type="text" value="255" spellcheck="false" autocomplete="off" />
+          </label>
+          <p id="number-error" class="error" aria-live="polite"></p>
+          <div class="result">
+            <span class="key">Decimal</span>
+            <code id="number-decimal"></code>
+            <button class="button" type="button" data-copy="number-decimal" aria-label="Copy Decimal">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">Hex</span>
+            <code id="number-hex"></code>
+            <button class="button" type="button" data-copy="number-hex" aria-label="Copy Hexadecimal">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">Octal</span>
+            <code id="number-octal"></code>
+            <button class="button" type="button" data-copy="number-octal" aria-label="Copy Octal">Copy</button>
+          </div>
+          <div class="result">
+            <span class="key">Binary</span>
+            <code id="number-binary"></code>
+            <button class="button" type="button" data-copy="number-binary" aria-label="Copy Binary">Copy</button>
           </div>
         </section>
       </main>

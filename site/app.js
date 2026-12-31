@@ -4,13 +4,17 @@ import {
   contrastRatio,
   convertCase,
   convertColor,
+  convertNumber,
   convertTime,
   decodeJwt,
   describeClaims,
+  escapeHtml,
+  fluidSize,
   formatJson,
   inspectUrl,
   parseHex,
   slugify,
+  unescapeHtml,
 } from "./core.js";
 
 // Every id used here exists in index.html; the browser tests cover each one.
@@ -207,6 +211,24 @@ $("color-input").addEventListener("input", updateColor);
 $("case-input").addEventListener("input", updateCase);
 $("url-input").addEventListener("input", updateUrl);
 
+function updateClamp() {
+  render("clamp", () => {
+    const [min, max, narrow, wide] = ["min", "max", "narrow", "wide"].map((name) => Number($(`clamp-${name}`).value));
+    return fluidSize(min, max, narrow, wide);
+  });
+}
+for (const name of ["min", "max", "narrow", "wide"]) $(`clamp-${name}`).addEventListener("input", updateClamp);
+
+function updateEntities() {
+  const convert = $("entities-mode").value === "unescape" ? unescapeHtml : escapeHtml;
+  render("entities", () => convert($("entities-input").value));
+}
+$("entities-input").addEventListener("input", updateEntities);
+$("entities-mode").addEventListener("change", updateEntities);
+
+const updateNumber = () => renderRows("number", convertNumber);
+$("number-input").addEventListener("input", updateNumber);
+
 for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll("[data-copy]"))) {
   /** @type {ReturnType<typeof setTimeout>} */
   let timer;
@@ -237,3 +259,6 @@ useNow();
 updateColor();
 updateCase();
 updateUrl();
+updateClamp();
+updateEntities();
+updateNumber();

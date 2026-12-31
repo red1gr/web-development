@@ -4,6 +4,7 @@ import { contrast } from "../src/tools/color.js";
 import { base64Decode, base64Encode, convertTime, formatJson } from "../src/tools/convert.js";
 import { scaffold } from "../src/tools/scaffold.js";
 import { convertCase, convertColor, inspectUrl } from "../src/tools/inspect.js";
+import { convertNumber, escapeHtml, fluidSize, unescapeHtml } from "../src/tools/css.js";
 import { startServer } from "../src/tools/server.js";
 import { decodeJwt, hash, secret, slugify, uuid } from "../src/tools/text.js";
 
@@ -31,6 +32,11 @@ Commands:
   color <value>              convert a hex or rgb() color to hex, rgb and hsl
   case <words...>            camel, Pascal, snake, kebab and CONSTANT case
   url <url>                  split a URL into its parts
+  clamp <min> <max> [narrow] [wide]
+                             CSS clamp() for fluid sizes, in px
+  escape <text>              escape HTML special characters
+  unescape <text>            decode HTML entities
+  number <value>             show a number in decimal, hex, octal and binary
 
 Options:
   --json                     output structured JSON (where supported)
@@ -145,6 +151,26 @@ const commands = {
   case() {
     need(1);
     print(convertCase(args.join(" ")));
+  },
+  clamp() {
+    need(2);
+    const [min, max, narrow = 320, wide = 1280] = args.map(Number);
+    const value = fluidSize(min, max, narrow, wide);
+    console.log(asJson ? JSON.stringify({ clamp: value }) : value);
+  },
+  escape() {
+    need(1);
+    const result = escapeHtml(args.join(" "));
+    console.log(asJson ? JSON.stringify({ result }) : result);
+  },
+  unescape() {
+    need(1);
+    const result = unescapeHtml(args.join(" "));
+    console.log(asJson ? JSON.stringify({ result }) : result);
+  },
+  number() {
+    need(1);
+    print(convertNumber(args[0]));
   },
   url() {
     need(1);

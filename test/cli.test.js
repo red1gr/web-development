@@ -51,6 +51,14 @@ test("cli inspectors", async () => {
   assert.equal((await cli("url", "nope")).code, 1);
 });
 
+test("cli web helpers", async () => {
+  assert.match((await cli("clamp", "16", "24")).stdout, /^clamp\(1rem,/);
+  assert.equal((await cli("clamp", "16", "x")).code, 1);
+  assert.equal((await cli("escape", "<b>")).stdout, "&lt;b&gt;");
+  assert.equal((await cli("unescape", "&lt;b&gt;")).stdout, "<b>");
+  assert.equal(JSON.parse((await cli("number", "255", "--json")).stdout).hex, "0xff");
+});
+
 test("cli tools and validation", async () => {
   const slug = await cli("slug", "Hello", "Web", "Dev!");
   assert.equal(slug.code, 0);

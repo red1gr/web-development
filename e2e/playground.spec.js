@@ -91,9 +91,22 @@ test("color, case and URL tools convert and report bad input", async ({ page }) 
   await expect(page.locator("#url-output")).toContainText('"port": "8080"');
 });
 
+test("fluid type, entities and number bases", async ({ page }) => {
+  await page.goto("/#clamp");
+  await expect(page.locator("#clamp-output")).toHaveText("clamp(1rem, 0.8333rem + 0.8333vw, 1.5rem)");
+  await page.getByLabel("Smallest size").fill("40");
+  await expect(page.locator("#clamp-output")).toContainText("minimum size");
+
+  await page.goto("/#entities");
+  await expect(page.locator("#entities-output")).toContainText("&lt;a href=&quot;/&quot;&gt;");
+
+  await page.goto("/#number");
+  await expect(page.locator("#number-hex")).toHaveText("0xff");
+});
+
 test("layout: no horizontal scrolling on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 });
-  for (const tool of ["contrast", "slug", "hash", "random", "jwt", "base64", "json", "time", "color", "case", "url"]) {
+  for (const tool of ["contrast", "slug", "hash", "random", "jwt", "base64", "json", "time", "color", "case", "url", "clamp", "entities", "number"]) {
     await page.goto(`/#${tool}`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
